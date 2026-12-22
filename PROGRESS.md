@@ -76,7 +76,38 @@
 
 ## Current Restore Point
 
-- Day: 2
-- Phase: Authentication finalization
-- Last completed task: Authentication and authorization manual testing.
-- Next action: Commit authentication feature and implement demo match simulator.
+**Day:** 2
+
+**Milestone:** M2 — Ball Simulator and Scoreboard
+
+**Status:** Simulator implemented and tested.
+
+### Completed
+- Demo match and initial innings seeded.
+- Cricket scoring engine implemented.
+- Weighted random ball generator implemented.
+- Automatic delivery generation every 3 seconds.
+- Transactional ball persistence.
+- Row-level locking for sequence consistency.
+- Continuous sequence numbers across innings.
+- Automatic innings transitions.
+- Target-based chase completion logic.
+- All 14 unit tests passed.
+
+### Runtime Verification
+- 134 deliveries persisted in PostgreSQL.
+- India innings completed.
+- Australia innings started automatically.
+- Sequence continuity verified across innings.
+
+### Pending
+- Verify restart recovery explicitly.
+- Verify complete match-cycle rollover.
+- Implement match listing API.
+- Implement ball history and sequence-based replay API.
+- Implement admin-only simulation endpoint.
+- Implement WebSocket broadcasting.
+- Implement prediction settlement and AI commentary.
+
+### Next Task
+Implement match and ball history REST APIs.

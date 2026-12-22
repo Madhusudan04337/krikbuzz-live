@@ -3,6 +3,7 @@ require("dotenv").config();
 const express = require("express");
 const pool = require("./config/db");
 const authRoutes = require("./routes/auth.routes");
+const { startSimulator } = require("./simulator/simulator");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -39,5 +40,11 @@ async function startServer() {
         process.exit(1);
     }
 }
+
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+
+    startSimulator(3000);
+});
 
 startServer();
