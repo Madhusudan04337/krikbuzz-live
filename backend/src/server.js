@@ -4,11 +4,14 @@ const express = require("express");
 const pool = require("./config/db");
 const authRoutes = require("./routes/auth.routes");
 const { startSimulator } = require("./simulator/simulator");
+const matchRoutes = require("./routes/match.routes");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
 app.use(express.json());
+app.use("/api/auth", authRoutes);
+app.use("/api/matches", matchRoutes);
 
 app.get("/", (req, res) => {
     res.send("Server is running");

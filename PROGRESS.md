@@ -76,38 +76,60 @@
 
 ## Current Restore Point
 
-**Day:** 2
+**Day:** 2 — December 22, 2026
 
-**Milestone:** M2 — Ball Simulator and Scoreboard
+**Status:** Day 2 implementation completed.
 
-**Status:** Simulator implemented and tested.
+### Completed Milestones
 
-### Completed
-- Demo match and initial innings seeded.
-- Cricket scoring engine implemented.
-- Weighted random ball generator implemented.
+- M1: JWT authentication and role-based authorization.
+- M2: Persistent ball simulator, scoring engine and match REST APIs.
+
+### Completed Features
+
+- PostgreSQL integration and database schema.
+- Demo match seeding.
+- Weighted random ball generation.
 - Automatic delivery generation every 3 seconds.
-- Transactional ball persistence.
-- Row-level locking for sequence consistency.
-- Continuous sequence numbers across innings.
-- Automatic innings transitions.
-- Target-based chase completion logic.
-- All 14 unit tests passed.
+- Transactional persistence and row-level locking.
+- Continuous sequence numbering.
+- Automatic innings transitions and match cycling.
+- Scoreboard and run rate calculation.
+- Target-based chase logic.
+- Match listing API.
+- Sequence-based ball history API.
+- Admin-only simulation API.
 
-### Runtime Verification
-- 134 deliveries persisted in PostgreSQL.
-- India innings completed.
-- Australia innings started automatically.
-- Sequence continuity verified across innings.
+### Implemented Endpoints
+
+- GET /api/health
+- POST /api/auth/signup
+- POST /api/auth/login
+- GET /api/matches
+- GET /api/matches/:id/balls?since=seq
+- POST /api/matches/:id/simulate
+
+### Testing Results
+
+- All 14 automated unit tests passed.
+- Match listing API verified.
+- All four ball history API tests passed.
+- Retrieved 137 consecutive deliveries without missing sequences.
+- All four admin simulation API tests passed.
+- Automatic innings transitions verified.
+- Continuous match cycling verified.
 
 ### Pending
-- Verify restart recovery explicitly.
-- Verify complete match-cycle rollover.
-- Implement match listing API.
-- Implement ball history and sequence-based replay API.
-- Implement admin-only simulation endpoint.
-- Implement WebSocket broadcasting.
-- Implement prediction settlement and AI commentary.
 
-### Next Task
-Implement match and ball history REST APIs.
+- Explicit restart recovery test.
+- Automated API integration tests.
+- WebSocket broadcasting and reconnect replay.
+- Predictions and leaderboard.
+- Live chat and AI moderation.
+- AI commentary and Ask the Match.
+- Responsive frontend.
+- Deployment and final submission.
+
+### Next Task — Day 3
+
+Implement WebSocket infrastructure, real-time ball broadcasting and reliable sequence-based reconnection before implementing predictions and leaderboard.

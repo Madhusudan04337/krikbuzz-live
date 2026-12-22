@@ -48,19 +48,37 @@ flowchart TD
 backend/
 ├── src/
 │   ├── config/
+│   │   └── db.js
 │   ├── controllers/
+│   │   ├── auth.controller.js
+│   │   └── match.controller.js
 │   ├── middleware/
+│   │   └── auth.middleware.js
 │   ├── routes/
+│   │   ├── auth.routes.js
+│   │   └── match.routes.js
 │   ├── services/
+│   │   ├── auth.service.js
+│   │   ├── match.service.js
+│   │   └── simulator.service.js
 │   ├── repositories/
+│   │   ├── user.repository.js
+│   │   └── match.repository.js
 │   ├── simulator/
+│   │   ├── scoring.js
+│   │   ├── ball.generator.js
+│   │   └── simulator.js
 │   ├── websocket/
 │   ├── utils/
-│   ├── app.js
 │   └── server.js
 ├── database/
-│   └── migrations/
+│   ├── migrations/
+│   │   └── 001_initial_schema.sql
+│   └── seeds/
+│       └── 001_demo_match.sql
 ├── tests/
+│   ├── scoring.test.js
+│   └── ball.generator.test.js
 ├── package.json
 └── package-lock.json
 ```
@@ -99,6 +117,7 @@ erDiagram
     USERS ||--o{ PREDICTIONS : submits
     USERS ||--o{ CHAT_MESSAGES : sends
     MATCHES ||--o{ INNINGS : contains
+    MATCHES ||--o{ BALLS : tracks
     INNINGS ||--o{ BALLS : contains
     INNINGS ||--o{ PREDICTIONS : receives
     MATCHES ||--o{ CHAT_MESSAGES : receives
@@ -116,6 +135,8 @@ erDiagram
 - Valid prediction points: 0, 3, and 10.
 - Nullable AI commentary to support asynchronous generation.
 - Zero-based over numbering.
+- Continuous innings numbering across simulated match cycles.
+- Continuous ball sequence numbering without resetting between innings.
 
 ### Database Indexing
 
@@ -134,13 +155,32 @@ The initial migration creates six tables and 14 indexes, including indexes autom
 
 The migration has been successfully applied and its table structure and indexes verified in PostgreSQL 18.
 
+### Database Seeding
+
+The initial demo match is created using:
+
+`backend/database/seeds/001_demo_match.sql`
+
+The seed creates:
+
+- Match ID: demo
+- Team A: India
+- Team B: Australia
+- Initial match status: live
+- Initial innings: 1
+- Initial sequence number: 0
+
+The seed uses conflict handling to prevent duplicate records and avoid resetting existing match progress.
+
 ## 7. Real-Time Communication and Reconnection
 
 Pending detailed implementation design.
 
+The ball history REST API currently supports sequence-based retrieval of missed deliveries. WebSocket broadcasting and automatic reconnection replay will be implemented in Day 3.
+
 ## 8. Scalability and Trade-offs
 
-Pending.
+Pending detailed implementation design.
 
 ## 9. Authentication and Authorization
 
@@ -149,7 +189,7 @@ Pending.
 - Users register using their name, email, and password.
 - Passwords are hashed using bcrypt with a cost factor of 12.
 - JWT tokens are generated after successful signup or login.
-- JWT tokens expire after 24 hours.
+- JWT tokens expire after 24 hours under the current configuration.
 - Protected endpoints require a Bearer token.
 - Parameterized SQL queries prevent SQL injection.
 
@@ -167,4 +207,177 @@ Pending.
 
 All 11 manual authentication and authorization tests passed, including duplicate email handling, password hashing, invalid tokens, privilege escalation prevention, and role-based access.
 
-Authorization middleware will be integrated into protected application endpoints as those features are implemented.
+Authentication and authorization middleware are integrated into the admin-only simulation endpoint.
+
+All four simulation endpoint tests passed:
+
+| Test | Expected Status | Result |
+|---|---|---|
+| Unauthenticated request | 401 Unauthorized | Passed |
+| Fan account request | 403 Forbidden | Passed |
+| Admin account request | 200 OK | Passed |
+| Unknown match request by admin | 404 Not Found | Passed |
+
+Authentication middleware will also be integrated into predictions, chat, and other protected application endpoints as those features are implemented.
+
+## 10. REST API Architecture
+
+The backend follows a layered architecture:
+
+Routes → Controllers → Services → Repositories → PostgreSQL
+
+The simulator service uses a dedicated database transaction for atomic delivery persistence and match state updates.
+
+### API Request Flow
+
+```mermaid
+flowchart TD
+    A["Client Request"]
+    B["Express Routes"]
+    C["Authentication and Authorization<br/>For Protected Endpoints"]
+    D["Controllers"]
+    E["Services"]
+    F["Repositories"]
+    G[("PostgreSQL")]
+
+    A --> B
+    B -->|Protected| C
+    C --> D
+    B -->|Public| D
+    D --> E
+    E --> F
+    F <--> G
+    E <-->|Simulator Transaction| G
+```
+
+### Implemented API Endpoints
+
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | /api/health | Public |
+| POST | /api/auth/signup | Public |
+| POST | /api/auth/login | Public |
+| GET | /api/matches | Public |
+| GET | /api/matches/:id/balls?since=seq | Public |
+| POST | /api/matches/:id/simulate | Admin only |
+
+### API Design Decisions
+
+- Parameterized SQL queries prevent SQL injection.
+- Database transactions ensure atomic ball persistence.
+- Row-level locking prevents conflicting sequence updates.
+- Ball history uses ascending sequence numbers for reliable replay.
+- Automatic and manual simulation reuse the same simulator service.
+- Match listing retrieves the current scoreboard from persistent ball data.
+- WebSocket broadcasting will occur after successful database commits.
+
+### Ball Simulator
+
+The ball simulator generates cricket deliveries automatically for the always-live demo match.
+
+#### Simulator Features
+
+- Generates deliveries automatically every three seconds under normal operation.
+- Uses weighted random probabilities for cricket outcomes.
+- Supports dot balls, singles, doubles, triples, boundaries, wickets, wides, and no-balls.
+- Calculates runs, wickets, extras, overs, and run rate.
+- Excludes illegal deliveries from the legal ball count.
+- Automatically transitions between innings.
+- Supports target-based chase completion.
+- Maintains continuous match cycles and sequence numbers.
+- Persists every generated delivery in PostgreSQL.
+- Prevents overlapping automatic simulator executions.
+- Supports manual delivery generation through an admin-only API.
+
+### Simulator Execution Flow
+
+```mermaid
+flowchart TD
+    A["Automatic Timer or Admin Request"]
+    B["Begin Database Transaction"]
+    C["Lock Match Record"]
+    D["Read Current Innings and Score"]
+    E["Generate Random Delivery"]
+    F["Assign Next Sequence Number"]
+    G["Persist Ball Event"]
+    H["Calculate Updated Scoreboard"]
+    I{"Innings Complete?"}
+    J["Complete Current Innings"]
+    K["Create Next Innings"]
+    L["Commit Database Transaction"]
+    M["Return Persisted Ball Event"]
+    N["WebSocket Broadcast - Planned"]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    I -->|Yes| J
+    J --> K
+    K --> L
+    I -->|No| L
+    L --> M
+    M -.-> N
+```
+
+### Cricket Scoring Rules
+
+- Each innings supports a maximum of 20 overs.
+- Each over contains six legal deliveries.
+- An innings ends after 10 wickets or 20 completed overs.
+- A chasing innings also ends when the target is reached.
+- Wides and no-balls add extra runs without increasing the legal delivery count.
+- Run rate is calculated using total runs and legal deliveries.
+- Over notation represents completed overs and remaining legal deliveries.
+
+### Sequence-Based Ball History
+
+The ball history endpoint retrieves all deliveries after the provided sequence number.
+
+Example:
+
+`GET /api/matches/demo/balls?since=210`
+
+The endpoint returns deliveries with sequence numbers greater than 210 in ascending order.
+
+- Sequence numbers are unique within each match.
+- Sequence numbers continue across innings and match cycles.
+- Invalid sequence numbers return HTTP 400.
+- Unknown matches return HTTP 404.
+- Requests with no missed deliveries return an empty balls array.
+- Historical deliveries are retrieved directly from PostgreSQL.
+
+This mechanism provides the foundation for WebSocket reconnection and missed-event replay.
+
+### Testing and Verification
+
+| Component | Result |
+|---|---|
+| Scoring engine unit tests | 8/8 passed |
+| Ball generator unit tests | 6/6 passed |
+| Match listing API | Passed |
+| Ball history API tests | 4/4 passed |
+| Admin simulation API tests | 4/4 passed |
+| Database persistence | Verified |
+| Automatic innings transition | Verified |
+| Continuous match cycling | Verified |
+| Sequence continuity | Verified |
+
+A ball history test successfully retrieved 137 consecutive deliveries from sequence 211 through 347 without missing or incorrectly ordered events.
+
+### Current Limitations
+
+- WebSocket broadcasting and automatic reconnection are not yet implemented.
+- AI commentary generation is pending.
+- Prediction settlement and leaderboard integration are pending.
+- Historical ball responses do not yet include per-delivery scoreboard snapshots.
+- Ball history retrieval does not yet use pagination or batching.
+- The simulator implements simplified cricket rules rather than every official cricket rule.
+- Explicit server restart recovery testing remains pending.
+- Automated API integration tests remain pending.
+
+These limitations will be addressed in subsequent development milestones.
