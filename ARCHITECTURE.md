@@ -141,3 +141,30 @@ Pending detailed implementation design.
 ## 8. Scalability and Trade-offs
 
 Pending.
+
+## 9. Authentication and Authorization
+
+### Authentication
+
+- Users register using their name, email, and password.
+- Passwords are hashed using bcrypt with a cost factor of 12.
+- JWT tokens are generated after successful signup or login.
+- JWT tokens expire after 24 hours.
+- Protected endpoints require a Bearer token.
+- Parameterized SQL queries prevent SQL injection.
+
+### Authorization
+
+- Supported roles: fan and admin.
+- Public signup always creates a fan account.
+- Admin privileges are assigned through controlled database operations.
+- Authentication middleware verifies JWT signatures and expiration.
+- Authorization middleware checks the user's current database role.
+- Unauthenticated requests return HTTP 401.
+- Unauthorized role access returns HTTP 403.
+
+### Security Verification
+
+All 11 manual authentication and authorization tests passed, including duplicate email handling, password hashing, invalid tokens, privilege escalation prevention, and role-based access.
+
+Authorization middleware will be integrated into protected application endpoints as those features are implemented.

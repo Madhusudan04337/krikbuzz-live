@@ -2,6 +2,7 @@ require("dotenv").config();
 
 const express = require("express");
 const pool = require("./config/db");
+const authRoutes = require("./routes/auth.routes");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -16,8 +17,14 @@ app.get("/api/health", (req, res) => {
     res.json({ status: "ok" });
 });
 
+app.use("/api/auth", authRoutes);
+
 async function startServer() {
     try {
+        if (!process.env.JWT_SECRET) {
+            throw new Error("JWT_SECRET is required");
+        }
+
         await pool.query("SELECT 1");
 
         console.log("PostgreSQL connected successfully");
@@ -25,8 +32,9 @@ async function startServer() {
         app.listen(PORT, () => {
             console.log(`Server running on port ${PORT}`);
         });
+
     } catch (error) {
-        console.error("Database connection failed:", error.message);
+        console.error("Server startup failed:", error.message);
         await pool.end();
         process.exit(1);
     }

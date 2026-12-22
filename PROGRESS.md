@@ -6,66 +6,77 @@
 - [x] Verified project prerequisites.
 - [x] Created initial folder structure.
 - [x] Initialized Git repository.
-- [x] Created and published public GitHub repository.
+- [x] Created public GitHub repository.
 - [x] Completed PROJECT_SPEC.md.
 - [x] Completed AGENTS.md.
 - [x] Finalized technology stack.
 - [x] Committed and pushed project documentation.
 
-## Day 2 — Backend Setup and Database Integration
+## Day 2 — Backend, Database and Authentication
 
 ### Completed
-- [x] Initialized Node.js backend.
-- [x] Installed Express.
-- [x] Created basic Express server.
+- [x] Initialized Node.js and Express backend.
 - [x] Implemented and tested home route.
-- [x] Configured and verified npm start.
-- [x] Verified that node_modules is ignored by Git.
+- [x] Configured npm start.
 - [x] Committed and pushed backend setup.
-- [x] Prepared initial ARCHITECTURE.md.
-- [x] Created system architecture diagram using Mermaid.
+- [x] Prepared system architecture diagram.
 - [x] Defined backend folder structure.
-- [x] Designed proposed PostgreSQL database schema.
-- [x] Verified PostgreSQL installation and cluster status.
+- [x] Designed PostgreSQL database schema.
 - [x] Created PostgreSQL database and application user.
-- [x] Installed pg and dotenv.
-- [x] Configured environment variables.
-- [x] Established Node.js and PostgreSQL connection.
-- [x] Implemented and tested GET /api/health.
-- [x] Verified .env is ignored by Git.
-- [x] Committed and pushed PostgreSQL integration and health API.
+- [x] Configured pg and dotenv.
+- [x] Established database connection.
+- [x] Verified environment file security.
+- [x] Implemented GET /api/health.
+- [x] Committed PostgreSQL integration.
 - [x] Created initial SQL migration.
-- [x] Implemented all six database tables.
-- [x] Configured primary and foreign keys.
-- [x] Configured unique and check constraints.
-- [x] Verified database tables and 14 indexes.
-- [x] Documented database design in ARCHITECTURE.md.
+- [x] Implemented six database tables.
+- [x] Verified 14 database indexes.
+- [x] Documented database design.
+- [x] Committed and pushed database migration.
+- [x] Implemented signup and login APIs.
+- [x] Implemented bcrypt password hashing.
+- [x] Implemented JWT authentication.
+- [x] Implemented input validation.
+- [x] Implemented authentication middleware.
+- [x] Implemented role-based authorization middleware.
+- [x] Verified privilege escalation prevention.
+- [x] Passed all 11 manual authentication tests.
+- [x] Removed temporary authentication test routes.
+- [x] Documented authentication architecture.
 
 ### Test Results
 - Express server: Passed.
 - Home route: Passed.
-- npm start: Passed.
-- PostgreSQL cluster: Online.
-- PostgreSQL connection: Passed through startup check.
-- GET /api/health: Passed.
-- Initial SQL migration: Passed.
-- Database table verification: 6/6 passed.
-- Database index verification: 14/14 passed.
-- Inspected database constraint definitions: Passed.
+- PostgreSQL connection: Passed.
+- Health API: Passed.
+- Database migration: Passed.
+- Database tables: 6/6 verified.
+- Database indexes: 14/14 verified.
+- Authentication and authorization: 11/11 manual tests passed.
 
 ### Known Issues
-- No known issues in the tested features.
+- Automated API contract tests are pending.
+- Authorization middleware must be integrated into actual protected feature endpoints.
+- Production admin provisioning and login rate limiting are pending.
 
 ### Pending Tasks
-### Pending Tasks
-- [ ] Commit and push database migration.
-- [ ] Implement authentication APIs.
-- [ ] Implement role-based authorization.
-- [ ] Test authentication and authorization.
+- [ ] Commit and push authentication feature.
+- [ ] Seed demo match.
+- [ ] Implement ball simulator.
+- [ ] Implement scoreboard calculations.
+- [ ] Implement match and ball history APIs.
+- [ ] Implement WebSocket broadcasting.
+- [ ] Implement reconnect and replay.
+- [ ] Implement predictions and leaderboard.
+- [ ] Implement fan chat and AI moderation.
+- [ ] Implement AI commentary and Ask the Match.
+- [ ] Implement responsive React frontend.
+- [ ] Implement automated tests.
+- [ ] Complete documentation and deployment.
 
 ## Current Restore Point
 
 - Day: 2
-- Phase: Authentication
-- Last completed task: Initial database schema implementation and verification.
-- Next action: Commit database migration and implement authentication.
+- Phase: Authentication finalization
+- Last completed task: Authentication and authorization manual testing.
+- Next action: Commit authentication feature and implement demo match simulator.
