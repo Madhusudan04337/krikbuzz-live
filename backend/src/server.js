@@ -1,15 +1,27 @@
 require("dotenv").config();
 
 const express = require("express");
+const http = require("http");
+
 const pool = require("./config/db");
 const authRoutes = require("./routes/auth.routes");
-const { startSimulator } = require("./simulator/simulator");
 const matchRoutes = require("./routes/match.routes");
+
+const { startSimulator } = require("./simulator/simulator");
+
+const {
+    initializeWebSocket
+} = require("./websocket/ws.server");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+const server = http.createServer(app);
+
+// Middleware
 app.use(express.json());
+
+// Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/matches", matchRoutes);
 
@@ -21,8 +33,7 @@ app.get("/api/health", (req, res) => {
     res.json({ status: "ok" });
 });
 
-app.use("/api/auth", authRoutes);
-
+// Server initialization
 async function startServer() {
     try {
         if (!process.env.JWT_SECRET) {
@@ -33,21 +44,26 @@ async function startServer() {
 
         console.log("PostgreSQL connected successfully");
 
-        app.listen(PORT, () => {
+        initializeWebSocket(server);
+
+        server.on("error", (error) => {
+            console.error("HTTP server error:", error.message);
+            process.exit(1);
+        });
+
+        server.listen(PORT, () => {
             console.log(`Server running on port ${PORT}`);
+
+            startSimulator(3000);
         });
 
     } catch (error) {
         console.error("Server startup failed:", error.message);
+
         await pool.end();
+
         process.exit(1);
     }
 }
-
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-
-    startSimulator(3000);
-});
 
 startServer();

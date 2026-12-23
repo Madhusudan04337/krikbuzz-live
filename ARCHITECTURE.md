@@ -172,11 +172,80 @@ The seed creates:
 
 The seed uses conflict handling to prevent duplicate records and avoid resetting existing match progress.
 
-## 7. Real-Time Communication and Reconnection
+## 7. Real-Time Communication Architecture
 
-Pending detailed implementation design.
+### 7.1 WebSocket Connection
 
-The ball history REST API currently supports sequence-based retrieval of missed deliveries. WebSocket broadcasting and automatic reconnection replay will be implemented in Day 3.
+Endpoint:
+
+`/ws?matchId=demo&since=<seq>`
+
+The WebSocket server shares the same HTTP server as the Express REST API.
+
+Clients subscribe to individual matches and receive sequenced ball events.
+
+### 7.2 Event Broadcasting
+
+1. Simulator generates a delivery.
+2. PostgreSQL transaction persists the delivery.
+3. Match sequence number is updated.
+4. Transaction commits successfully.
+5. WebSocket hub broadcasts the event to subscribed clients.
+
+PostgreSQL remains the source of truth.
+
+### 7.3 Reconnection and Replay
+
+Clients maintain the last successfully processed sequence number.
+
+During reconnection:
+
+1. Validate the match ID and sequence number.
+2. Register the client in replay mode.
+3. Buffer incoming live deliveries.
+4. Retrieve historical deliveries from PostgreSQL.
+5. Merge historical and buffered deliveries.
+6. Sort events by sequence number.
+7. Remove duplicate deliveries.
+8. Switch the client to live mode.
+
+This prevents missed deliveries during the transition between historical replay and live broadcasting.
+
+### 7.4 Concurrent Event Ordering
+
+A per-match Promise-based execution queue serializes simulation requests within a single backend instance.
+
+PostgreSQL row-level locking protects sequence updates and database consistency.
+
+The next simulation request executes only after the previous transaction and event publication finish.
+
+### 7.5 Historical Scoreboard Reconstruction
+
+PostgreSQL CTEs and window functions reconstruct cumulative scoreboard values for historical deliveries.
+
+Historical and live events contain consistent scoreboard information, including runs, wickets, extras, legal deliveries, overs, run rate and chase target.
+
+### 7.6 Performance Verification
+
+Local integration testing verified:
+
+- 50 concurrent WebSocket clients.
+- 250 delivered events.
+- Average latency: 15.38 ms.
+- Maximum latency: 28 ms.
+- Successful reconnection after a 15-second disconnection.
+- 10 concurrent admin simulation requests.
+- No missing, duplicate or out-of-order deliveries observed.
+
+### 7.7 Trade-offs
+
+The current architecture uses in-memory subscriptions and per-match execution queues for simplicity.
+
+Distributed coordination is required when deploying multiple backend instances. Redis Pub/Sub is a potential scaling enhancement, alongside a coordinated simulator and ordered event publication strategy.
+
+Historical reconstruction queries may require optimization as stored match history grows.
+
+Production latency and scalability testing remain pending.
 
 ## 8. Scalability and Trade-offs
 

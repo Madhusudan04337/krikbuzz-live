@@ -6,7 +6,8 @@ const {
 
 const {
     calculateOvers,
-    calculateRunRate
+    calculateRunRate,
+    isInningsComplete
 } = require("../simulator/scoring");
 
 async function getMatches() {
@@ -53,12 +54,49 @@ async function getBalls(matchId, since) {
         since
     );
 
-    return balls.map(ball => ({
-        ...ball,
-        type: "ball",
-        seq: Number(ball.seq),
-        battingTeam: ball.batting_team
-    }));
+    return balls.map(ball => {
+        const {
+            total_runs,
+            total_wickets,
+            total_extras,
+            legal_balls,
+            target,
+            batting_team,
+            ...delivery
+        } = ball;
+
+        const runs = Number(total_runs);
+        const legalBalls = Number(legal_balls);
+
+        const scoreboard = {
+            runs,
+            wickets: Number(total_wickets),
+            extras: Number(total_extras),
+            legalBalls,
+            overs: calculateOvers(legalBalls),
+            runRate: calculateRunRate(
+                runs,
+                legalBalls
+            )
+        };
+
+        const chaseTarget = target === null
+            ? null
+            : Number(target);
+
+        return {
+            ...delivery,
+            type: "ball",
+            seq: Number(ball.seq),
+            battingTeam: batting_team,
+            scoreboard,
+            target: chaseTarget,
+            inningsCompleted: isInningsComplete(
+                scoreboard,
+                chaseTarget
+            )
+        };
+    });
 }
 
 module.exports = {

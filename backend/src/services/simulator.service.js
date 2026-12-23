@@ -1,6 +1,10 @@
 const pool = require("../config/db");
 
 const {
+    broadcastToMatch
+} = require("../websocket/ws.hub");
+
+const {
     calculateScoreboard,
     isInningsComplete
 } = require("../simulator/scoring");
@@ -9,7 +13,7 @@ const {
     generateBall
 } = require("../simulator/ball.generator");
 
-async function simulateBall(matchId = "demo") {
+async function simulateBallTransaction(matchId = "demo") {
     const client = await pool.connect();
 
     try {
@@ -177,9 +181,7 @@ async function simulateBall(matchId = "demo") {
             );
         }
 
-        await client.query("COMMIT");
-
-        return {
+        const event = {
             ...savedBall,
             type: "ball",
             seq,
@@ -190,6 +192,16 @@ async function simulateBall(matchId = "demo") {
             inningsCompleted: completed
         };
 
+        await client.query("COMMIT");
+
+        try {
+            broadcastToMatch(matchId, event);
+        } catch (error) {
+            console.error("Broadcast error:", error.message);
+        }
+
+        return event;
+
     } catch (error) {
         await client.query("ROLLBACK");
         throw error;
@@ -197,6 +209,29 @@ async function simulateBall(matchId = "demo") {
     } finally {
         client.release();
     }
+}
+
+const simulationQueues = new Map();
+
+function simulateBall(matchId = "demo") {
+    const previous = simulationQueues.get(matchId)
+        || Promise.resolve();
+
+    const next = previous
+        .catch(() => {})
+        .then(() => simulateBallTransaction(matchId));
+
+    simulationQueues.set(matchId, next);
+
+    function cleanup() {
+        if (simulationQueues.get(matchId) === next) {
+            simulationQueues.delete(matchId);
+        }
+    }
+
+    next.then(cleanup, cleanup);
+
+    return next;
 }
 
 module.exports = { simulateBall };
