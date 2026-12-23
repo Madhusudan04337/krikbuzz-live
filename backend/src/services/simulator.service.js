@@ -13,6 +13,15 @@ const {
     generateBall
 } = require("../simulator/ball.generator");
 
+const {
+    settleOverPredictions,
+    settleRemainingPredictions
+} = require("./prediction.settlement.service");
+
+const {
+    buildLeaderboard
+} = require("./leaderboard.service");
+
 async function simulateBallTransaction(matchId = "demo") {
     const client = await pool.connect();
 
@@ -137,6 +146,36 @@ async function simulateBallTransaction(matchId = "demo") {
             target
         );
 
+        const overCompleted =
+            savedBall.is_legal &&
+            scoreboard.legalBalls % 6 === 0;
+
+        let settlement = null;
+        let unplayedPredictions = 0;
+
+        if (overCompleted || completed) {
+            settlement = await settleOverPredictions(
+                client,
+                innings.id,
+                overNumber
+            );
+
+            console.log("[Prediction Settlement]", {
+                innings: innings.innings_number,
+                over: overNumber,
+                ...settlement
+            });
+        }
+
+        if (completed) {
+            unplayedPredictions =
+                await settleRemainingPredictions(
+                    client,
+                    innings.id,
+                    overNumber
+                );
+        }
+
         if (completed) {
             await client.query(
                 `UPDATE innings
@@ -189,7 +228,10 @@ async function simulateBallTransaction(matchId = "demo") {
             battingTeam: innings.batting_team,
             scoreboard,
             target,
-            inningsCompleted: completed
+            inningsCompleted: completed,
+            overCompleted,
+            settlement,
+            unplayedPredictions
         };
 
         await client.query("COMMIT");
@@ -198,6 +240,36 @@ async function simulateBallTransaction(matchId = "demo") {
             broadcastToMatch(matchId, event);
         } catch (error) {
             console.error("Broadcast error:", error.message);
+        }
+
+        const leaderboardChanged =
+            (settlement?.settledCount ?? 0) > 0 ||
+            unplayedPredictions > 0;
+
+        if (leaderboardChanged) {
+            try {
+                const leaderboard = await buildLeaderboard(
+                    matchId,
+                    client
+                );
+
+                broadcastToMatch(matchId, {
+                    type: "leaderboard",
+                    matchId,
+                    leaderboard
+                });
+
+                console.log(
+                    "[Leaderboard Updated]",
+                    matchId
+                );
+
+            } catch (error) {
+                console.error(
+                    "Leaderboard broadcast error:",
+                    error.message
+                );
+            }
         }
 
         return event;
@@ -218,7 +290,7 @@ function simulateBall(matchId = "demo") {
         || Promise.resolve();
 
     const next = previous
-        .catch(() => {})
+        .catch(() => { })
         .then(() => simulateBallTransaction(matchId));
 
     simulationQueues.set(matchId, next);

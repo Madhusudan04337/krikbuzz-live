@@ -315,3 +315,56 @@ Implement only after all mandatory features are completed.
 Implement prediction submission, server-side prediction locking, duplicate prevention, automatic settlement, points calculation, leaderboard retrieval and real-time leaderboard updates.
 
 Complete feature-specific testing before creating the next Git restore point.
+
+
+### M4 — Predictions and Leaderboard
+
+Status: Completed and locally verified.
+
+#### Implemented
+
+- Prediction submission API with JWT authentication.
+- Fan-only prediction authorization.
+- Prediction bucket validation: 0-5, 6-10, 11+.
+- Prediction locking when the target over starts.
+- One prediction per fan per over.
+- Transaction-based concurrent duplicate prevention.
+- Automatic prediction settlement.
+- Correct prediction: 10 points.
+- Adjacent prediction: 3 points.
+- Non-adjacent prediction: 0 points.
+- Historical pending prediction recovery utility.
+- Idempotent prediction settlement.
+- Leaderboard REST API.
+- Real-time leaderboard WebSocket broadcasting.
+
+#### Verification
+
+- 24 automated unit tests passed.
+- 12 prediction API integration checks passed.
+- Concurrent duplicate prevention verified.
+- Historical settlement recovery verified.
+- Settlement idempotency verified.
+- Automatic live settlement verified.
+- Leaderboard API returned HTTP 200.
+- Unknown match returned HTTP 404.
+- Live leaderboard integration test passed.
+- WebSocket and REST leaderboard responses matched.
+- Final test leaderboard: 33 points from 4 predictions.
+
+#### Implementation Decisions
+
+- Over numbering is zero-based.
+- Partial final overs are settled using actual runs.
+- Unplayed predictions are closed with zero points.
+- Leaderboard aggregates points across all match innings.
+- Pending predictions are excluded from the leaderboard.
+- Leaderboard snapshots are not part of ball sequencing.
+- Reconnecting clients retrieve leaderboard state via REST.
+
+#### Known Limitations
+
+- Testing has been performed locally.
+- Multi-instance synchronization is not implemented.
+- Deployed acceptance testing remains pending.
+- Multi-user leaderboard ranking requires further testing.

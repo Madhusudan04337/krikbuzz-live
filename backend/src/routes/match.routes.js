@@ -1,6 +1,10 @@
 const express = require("express");
 
 const {
+    createPrediction
+} = require("../controllers/prediction.controller");
+
+const {
     listMatches,
     listBalls,
     triggerSimulation
@@ -10,6 +14,10 @@ const {
     authenticate,
     authorize
 } = require("../middleware/auth.middleware");
+
+const {
+    listLeaderboard
+} = require("../controllers/leaderboard.controller");
 
 const router = express.Router();
 
@@ -23,5 +31,14 @@ router.post(
     authorize("admin"),
     triggerSimulation
 );
+
+router.post(
+    "/:id/predictions",
+    authenticate,
+    authorize("fan"),
+    createPrediction
+);
+
+router.get("/:id/leaderboard", listLeaderboard);
 
 module.exports = router;
