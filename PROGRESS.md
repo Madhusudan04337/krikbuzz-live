@@ -290,11 +290,40 @@ Date: 24 December 2026
 7. Complete responsive design.
 8. Deploy and verify production environment.
 
+### Day 4 — Independent Audit and Verification
+- [x] Completed independent Codex project audit.
+- [x] Reinvestigated match cycling and delivery numbering.
+- [x] Verified five completed match cycles.
+- [x] Verified ten completed innings.
+- [x] Verified 3,011 consecutive delivery sequences.
+- [x] Verified zero sequence gaps.
+- [x] Verified zero incorrect over numbers.
+- [x] Verified zero incorrect legal-ball positions.
+- [x] Configured standard npm test command.
+- [x] Passed all 91 automated unit tests.
+
+#### Audit Resolution
+
+- KR-001: Intentional continuous innings-cycle architecture.
+- KR-009: Legal-ball position semantics; UI clarification pending.
+- KR-005: Standard npm test command implemented.
+
+#### Verdict
+
+Backend is ready for frontend development.
+
+Production security hardening, deployment configuration,
+full integration testing and final documentation remain pending.
+
 ## Current Restore Point
 
 **Date:** December 24, 2026 (Day 4)
 
-**Status:** M1–M6 implemented and locally tested. Day 4 commit and production verification pending. Next: Step 48 — React frontend initialization.
+**Status:** M1–M6 implemented and locally tested.
+Day 4 backend checkpoint completed (0ccafe6).
+Independent audit and database verification completed.
+
+**Next:** Step 48 — React frontend initialization.
 
 | Milestone | Status |
 |---|---|
@@ -329,7 +358,8 @@ Six tables and 14 initial indexes verified. Both migrations applied locally: `00
 
 ### Pending tasks
 
-- [ ] Commit and push Day 4 changes.
+- [x] Commit and push Day 4 backend changes.
+- [ ] Commit and push audit verification changes.
 - [ ] Initialize React and integrate all backend features.
 - [ ] Complete responsive design and accessibility.
 - [ ] Complete README, setup instructions and test logins.
