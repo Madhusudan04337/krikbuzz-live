@@ -110,7 +110,7 @@
 
 **Date:** December 23, 2026
 
-**Status:** In progress.
+**Status:** Completed and pushed to GitHub (`214886c`).
 
 ### M3 — Real-Time WebSocket Delivery
 
@@ -171,154 +171,6 @@
 
 ### M4 — Predictions and Leaderboard
 
-**Status:** Pending implementation.
-
-- [ ] Implement prediction submission API.
-- [ ] Implement prediction input validation.
-- [ ] Implement prediction bucket validation.
-- [ ] Implement prediction locking before over commencement.
-- [ ] Implement duplicate prediction prevention.
-- [ ] Implement automatic prediction settlement.
-- [ ] Implement prediction points calculation.
-- [ ] Implement leaderboard API.
-- [ ] Implement real-time leaderboard broadcasting.
-- [ ] Implement prediction unit tests.
-- [ ] Implement prediction integration tests.
-- [ ] Document prediction architecture.
-- [ ] Commit and push prediction feature.
-
-## Current Restore Point
-
-**Day:** 3 — December 23, 2026
-
-**Status:** M1, M2 and M3 completed and verified locally. M4 is the next implementation milestone.
-
-### Mandatory Feature Status
-
-| Milestone | Feature | Status |
-|---|---|---|
-| M1 | Authentication and authorization | Completed locally |
-| M2 | Cricket simulator and scoreboard | Completed locally |
-| M3 | Real-time WebSocket delivery and replay | Completed locally |
-| M4 | Predictions and leaderboard | Pending |
-| M5 | Fan chat and AI moderation | Pending |
-| M6 | AI commentary and Ask the Match | Pending |
-| M7 | Responsive frontend and accessibility | Pending |
-
-### Implemented REST API Endpoints
-
-| Method | Endpoint | Status |
-|---|---|---|
-| GET | `/api/health` | Implemented |
-| POST | `/api/auth/signup` | Implemented |
-| POST | `/api/auth/login` | Implemented |
-| GET | `/api/matches` | Implemented |
-| GET | `/api/matches/:id/balls?since=seq` | Implemented |
-| POST | `/api/matches/:id/simulate` | Implemented |
-
-### Implemented WebSocket Endpoint
-
-`/ws?matchId=demo&since=<seq>`
-
-### WebSocket Capabilities
-
-- Match-specific subscriptions.
-- Real-time ball broadcasting.
-- Continuous sequence numbering.
-- Historical delivery replay.
-- Reconnection using the last received sequence.
-- Live-event buffering during replay.
-- Duplicate prevention.
-- Ordered delivery within a single backend instance.
-- Historical scoreboard reconstruction.
-
-### Database Status
-
-The PostgreSQL database contains six implemented tables:
-
-- `users`
-- `matches`
-- `innings`
-- `balls`
-- `predictions`
-- `chat_messages`
-
-All six tables and 14 indexes were verified during initial database setup.
-
-The predictions and chat tables are ready for their corresponding feature implementations.
-
-### Architectural Decisions
-
-- Modular monolith backend architecture.
-- PostgreSQL as the source of truth.
-- Transactional ball persistence.
-- Database row-level locking for sequence consistency.
-- Broadcast events only after successful database commits.
-- Match-specific WebSocket subscriptions.
-- Sequence-based historical replay.
-- In-memory buffering during client reconnection.
-- Per-match execution queues for ordered event publication.
-- PostgreSQL window functions for historical scoreboard reconstruction.
-- Mandatory features prioritized before optional enhancements.
-
-### Known Limitations and Technical Debt
-
-- WebSocket subscriptions and execution queues are maintained in memory.
-- Current event ordering guarantees apply to a single backend instance.
-- Horizontal scaling requires distributed event coordination.
-- Historical scoreboard reconstruction may become expensive as match history grows.
-- Large historical replays require future memory and backpressure optimization.
-- Latency measurements were performed locally using database creation timestamps.
-- Production WebSocket performance verification is pending.
-- Automated REST API contract tests are pending.
-- Production admin provisioning is pending.
-- Login rate limiting is pending.
-- Authorization middleware must be integrated into upcoming protected feature endpoints.
-- Frontend integration and end-to-end testing are pending.
-
-### Pending Tasks
-
-- [ ] Commit and push M3 WebSocket implementation and documentation.
-- [ ] M4 — Predictions and leaderboard.
-- [ ] M5 — Live fan chat and AI moderation.
-- [ ] M6 — AI commentary and Ask the Match.
-- [ ] M7 — Responsive React frontend and accessibility.
-- [ ] Complete automated REST API contract tests.
-- [ ] Complete end-to-end integration testing.
-- [ ] Implement production admin provisioning.
-- [ ] Implement login rate limiting.
-- [ ] Verify production WebSocket performance.
-- [ ] Complete README.md.
-- [ ] Complete ARCHITECTURE.md.
-- [ ] Complete AI usage documentation.
-- [ ] Verify environment variable security.
-- [ ] Deploy backend.
-- [ ] Deploy PostgreSQL database.
-- [ ] Deploy frontend.
-- [ ] Verify public application access in incognito mode.
-- [ ] Complete final submission.
-
-### Optional Enhancements
-
-Implement only after all mandatory features are completed.
-
-- [ ] G1 — Redis Pub/Sub and multi-instance scaling.
-- [ ] G2 — AI-generated innings summary.
-- [ ] Bonus — Wicket push notifications.
-- [ ] Bonus — Offline PWA scoreboard.
-- [ ] Bonus — Voice-based Ask the Match.
-
-### Next Task
-
-**Step 38 — M4: Predictions and Leaderboard**
-
-Implement prediction submission, server-side prediction locking, duplicate prevention, automatic settlement, points calculation, leaderboard retrieval and real-time leaderboard updates.
-
-Complete feature-specific testing before creating the next Git restore point.
-
-
-### M4 — Predictions and Leaderboard
-
 Status: Completed and locally verified.
 
 #### Implemented
@@ -368,3 +220,133 @@ Status: Completed and locally verified.
 - Multi-instance synchronization is not implemented.
 - Deployed acceptance testing remains pending.
 - Multi-user leaderboard ranking requires further testing.
+
+## Day 4 — Chat, AI Features and Backend Hardening
+
+Date: 24 December 2026
+
+### Completed Features
+
+- [x] Persistent fan chat
+- [x] Chat rate limiting (5 requests per 10 seconds)
+- [x] Real-time chat broadcasting
+- [x] Gemini-powered chat moderation
+- [x] Non-blocking AI commentary
+- [x] Deterministic fallback commentary
+- [x] Batched AI commentary generation
+- [x] Background task queue
+- [x] Global AI request quota protection
+- [x] AI commentary persistence
+- [x] Grounded Ask the Match API
+- [x] AI intent classification
+- [x] Deterministic statistical answer generation
+- [x] Ask API rate limiting (3 requests per minute)
+- [x] Prediction recovery aggregation fix
+- [x] Commentary factual validation
+
+### Testing Results
+
+- Backend unit tests: 91/91 passed
+- Ask API integration tests: 11/11 passed
+- Commentary validator tests: 24/24 passed
+- Ask rate limiter unit tests: 8/8 passed
+- AI moderation tests: 7/7 passed
+- AI intent classification tests: 6/6 passed
+- Ask repository checks: 5/5 passed
+- Live commentary test: 12 consecutive deliveries
+- Average delivery interval: 3002.09 ms
+- Maximum delivery interval: 3019 ms
+- AI commentary persisted: 12/12 sampled deliveries
+
+### Mandatory Milestone Status
+
+- M1: Authentication — Implemented and locally tested
+- M2: Cricket simulator — Implemented and locally tested
+- M3: WebSocket replay — Implemented and locally tested
+- M4: Predictions — Implemented and locally tested
+- M5: Fan chat — Implemented and locally tested
+- M6: AI features — Implemented and locally tested
+- M7: Responsive frontend — Pending
+
+### Known Limitations
+
+- AI commentary depends on provider availability and quota.
+- Fallback commentary is retained when AI generation fails.
+- Commentary validation is heuristic, not exhaustive.
+- Rate limiters and background queues are in-memory.
+- Pending commentary tasks are lost on process restart.
+- Production AI daily quota capacity requires verification.
+- Ask supports predefined match statistics only.
+- Full production integration and load testing remain pending.
+
+### Next Steps
+
+1. Initialize React frontend.
+2. Implement authentication UI.
+3. Implement live scoreboard and ball feed.
+4. Integrate WebSocket reconnection.
+5. Implement predictions and leaderboard UI.
+6. Implement fan chat and Ask the Match UI.
+7. Complete responsive design.
+8. Deploy and verify production environment.
+
+## Current Restore Point
+
+**Date:** December 24, 2026 (Day 4)
+
+**Status:** M1–M6 implemented and locally tested. Day 4 commit and production verification pending. Next: Step 48 — React frontend initialization.
+
+| Milestone | Status |
+|---|---|
+| M1 — Authentication | Completed locally |
+| M2 — Simulator and scoreboard | Completed locally |
+| M3 — WebSocket and replay | Completed locally |
+| M4 — Predictions and leaderboard | Completed locally |
+| M5 — Fan chat and moderation | Completed locally |
+| M6 — AI commentary and Ask | Completed locally |
+| M7 — Responsive frontend | Pending |
+
+### Implemented REST APIs
+
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | `/api/health` | Public |
+| POST | `/api/auth/signup` | Public |
+| POST | `/api/auth/login` | Public |
+| GET | `/api/matches` | Public |
+| GET | `/api/matches/:id/balls?since=seq` | Public |
+| POST | `/api/matches/:id/simulate` | Admin |
+| POST | `/api/matches/:id/predictions` | Fan |
+| GET | `/api/matches/:id/leaderboard` | Public |
+| POST | `/api/matches/:id/chat` | Fan |
+| POST | `/api/matches/:id/ask` | Authenticated |
+
+WebSocket: `/ws?matchId=demo&since=<seq>`.
+
+### Database and verification
+
+Six tables and 14 initial indexes verified. Both migrations applied locally: `001_initial_schema.sql` and `002_ball_commentary.sql`. Demo seed applied. All 91 unit tests and 11 Ask integration tests passed; 50 WebSocket clients and 250 deliveries verified locally. Architecture documentation recovered; AI usage log created.
+
+### Pending tasks
+
+- [ ] Commit and push Day 4 changes.
+- [ ] Initialize React and integrate all backend features.
+- [ ] Complete responsive design and accessibility.
+- [ ] Complete README, setup instructions and test logins.
+- [ ] Verify API contracts and end-to-end behavior.
+- [ ] Configure production admin provisioning and login rate limiting.
+- [ ] Verify AI daily quota and production environment security.
+- [ ] Deploy database, backend and frontend.
+- [ ] Verify production WebSocket performance and public incognito access.
+- [ ] Complete final submission.
+
+### Known technical debt
+
+- Single-instance in-memory subscriptions, queues and rate limits.
+- Historical replay query cost and backpressure as history grows.
+- Multi-user leaderboard and full recovery integration testing remain pending.
+- AI coverage is not guaranteed during provider failures or quota exhaustion.
+
+### Optional enhancements
+
+Redis Pub/Sub, AI innings summary, wicket notifications, offline PWA and voice Ask. Prioritize mandatory features and deployment first.

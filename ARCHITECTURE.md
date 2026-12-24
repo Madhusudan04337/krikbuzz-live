@@ -1,365 +1,558 @@
-# Krikbuzz Live — Development Progress
+# Krikbuzz Live — System Architecture
 
-## Day 1 — Project Initialization
+## 1. Architecture Overview
 
-**Date:** December 21, 2026
+Krikbuzz Live follows a modular monolithic architecture with a React frontend, Node.js backend, PostgreSQL database, and WebSocket-based real-time communication.
 
-### Completed
+## 2. Technology Stack
 
-- [x] Verified project prerequisites.
-- [x] Created initial folder structure.
-- [x] Initialized Git repository.
-- [x] Created public GitHub repository.
-- [x] Completed PROJECT_SPEC.md.
-- [x] Completed AGENTS.md.
-- [x] Finalized technology stack.
-- [x] Committed and pushed project documentation.
+- Frontend: React
+- Backend: Node.js and Express
+- Database: PostgreSQL
+- Real-time Communication: Native WebSocket protocol using ws
+- Authentication: JWT
+- AI Integration: Google Gemini API (configured model: gemini-3.5-flash-lite)
+- Version Control: Git and GitHub
 
-## Day 2 — Backend, Database, Authentication and Simulator
+## 3. System Architecture Diagram
 
-**Date:** December 22, 2026
+```mermaid
+flowchart TD
+    A["React Frontend"]
 
-### Backend and Database
+    subgraph Backend["Node.js + Express Backend"]
+        direction TB
+        B["REST API"]
+        C["WebSocket Hub"]
+        D["Business Logic Layer<br/>Auth · Matches · Predictions · Chat"]
+        E["Ball Simulator"]
+        F["AI Service"]
+        G["Data Access Layer"]
 
-- [x] Initialized Node.js and Express backend.
-- [x] Implemented and tested home route.
-- [x] Configured npm start.
-- [x] Committed and pushed backend setup.
-- [x] Prepared system architecture diagram.
-- [x] Defined backend folder structure.
-- [x] Designed PostgreSQL database schema.
-- [x] Created PostgreSQL database and application user.
-- [x] Configured pg and dotenv.
-- [x] Established database connection.
-- [x] Verified environment file security.
-- [x] Implemented GET /api/health.
-- [x] Committed PostgreSQL integration.
-- [x] Created initial SQL migration.
-- [x] Implemented six database tables.
-- [x] Verified 14 database indexes.
-- [x] Documented database design.
-- [x] Committed and pushed database migration.
+        B --> D
+        E --> D
+        D --> C
+        D --> G
+        D --> F
+    end
 
-### M1 — Authentication and Authorization
+    A <-->|HTTP / REST| B
+    C -->|Live Updates| A
+    G <--> H[("PostgreSQL")]
+    F <--> I["LLM Provider"]
+```
 
-- [x] Implemented signup and login APIs.
-- [x] Implemented bcrypt password hashing.
-- [x] Implemented JWT authentication.
-- [x] Implemented input validation.
-- [x] Implemented authentication middleware.
-- [x] Implemented role-based authorization middleware.
-- [x] Verified privilege escalation prevention.
-- [x] Passed all 11 manual authentication tests.
-- [x] Removed temporary authentication test routes.
-- [x] Documented authentication architecture.
-- [x] Committed and pushed authentication feature.
+## 4. Backend Folder Structure
 
-### M2 — Cricket Simulator and Scoreboard
+```text
+backend/
+├── src/
+│   ├── config/          # ai.js, db.js
+│   ├── controllers/     # ask, auth, chat, leaderboard, match, prediction
+│   ├── middleware/      # auth, askRateLimit, chatRateLimit
+│   ├── repositories/    # ask, chat, commentary, leaderboard, match, prediction, user
+│   ├── routes/          # auth.routes.js, match.routes.js
+│   ├── services/
+│   │   ├── ai/          # ask.intent, ask, commentary, moderation services
+│   │   ├── ask.service.js
+│   │   ├── auth.service.js
+│   │   ├── chat.service.js
+│   │   ├── commentary.processor.js
+│   │   ├── leaderboard.service.js
+│   │   ├── match.service.js
+│   │   ├── prediction.service.js
+│   │   ├── prediction.settlement.service.js
+│   │   └── simulator.service.js
+│   ├── simulator/       # ball.generator, commentary, scoring, simulator
+│   ├── utils/           # aiRateLimiter, ask.answers, ask.intents,
+│   │                    # commentary.validator, prediction, taskQueue
+│   ├── websocket/       # ws.hub.js, ws.server.js
+│   └── server.js
+├── database/
+│   ├── migrations/
+│   │   ├── 001_initial_schema.sql
+│   │   └── 002_ball_commentary.sql
+│   └── seeds/001_demo_match.sql
+├── scripts/             # integration tests and prediction recovery
+├── tests/               # eight unit test files
+├── package.json
+└── package-lock.json
+```
 
-- [x] Created and seeded the demo match.
-- [x] Implemented weighted random ball generation.
-- [x] Implemented cricket scoring engine.
-- [x] Implemented legal and illegal delivery handling.
-- [x] Implemented runs, wickets and extras calculation.
-- [x] Implemented overs and run rate calculation.
-- [x] Implemented automatic delivery generation every 3 seconds.
-- [x] Implemented transactional ball persistence.
-- [x] Implemented PostgreSQL row-level locking.
-- [x] Implemented continuous sequence numbering.
-- [x] Implemented automatic innings transitions.
-- [x] Implemented target-based chase logic.
-- [x] Implemented continuous match cycling.
-- [x] Implemented match listing API.
-- [x] Implemented sequence-based ball history API.
-- [x] Implemented admin-only simulation API.
-- [x] Integrated authorization middleware into the admin simulation endpoint.
-- [x] Implemented scoring and ball generation unit tests.
-- [x] Documented simulator and REST API architecture.
-- [x] Committed and pushed simulator and match APIs.
+The tree summarizes the current backend. The role of the additional `services/ai/ask.service.js` file has not been verified; the documented Ask flow uses `services/ask.service.js` and `services/ai/ask.intent.service.js`.
 
-### Day 2 — Testing Results
+## 5. Architectural Decisions
 
-| Test | Result |
+- Use modular monolithic architecture to reduce development and deployment complexity.
+- Separate business logic, API handling, and database operations.
+- Use PostgreSQL as the persistent source of truth.
+- Persist ball events before broadcasting them.
+- Use sequential event IDs to support WebSocket reconnection and replay.
+- Enforce authentication and authorization on the server.
+- Generate AI commentary asynchronously without blocking the live ball feed.
+- Ground AI answers in stored match data.
+- Prioritize mandatory features before optional scaling features.
+
+## 6. Database Design
+
+PostgreSQL is the persistent source of truth for the application.
+
+### Database Tables
+
+| Table | Responsibility |
 |---|---|
-| Express server | Passed |
-| Home route | Passed |
-| PostgreSQL connection | Passed |
-| Health API | Passed |
-| Database migration | Passed |
-| Database tables | 6/6 verified |
-| Database indexes | 14/14 verified |
-| Authentication and authorization | 11/11 passed |
-| Automated unit tests | 14/14 passed |
-| Match listing API | Passed |
-| Ball history API | 4/4 passed |
-| Consecutive delivery retrieval | 137 deliveries verified |
-| Admin simulation API | 4/4 passed |
-| Automatic innings transitions | Passed |
-| Continuous match cycling | Passed |
+| users | User accounts, password hashes, and roles |
+| matches | Match metadata and sequence tracking |
+| innings | Innings information and batting/bowling teams |
+| balls | Persistent ball events and AI commentary |
+| predictions | User predictions, settlement status, and points |
+| chat_messages | Approved fan chat messages |
 
-### Day 2 — Final Restore Point
+### Entity Relationship Diagram
 
-**Status:** Completed.
+```mermaid
+erDiagram
+    USERS ||--o{ PREDICTIONS : submits
+    USERS ||--o{ CHAT_MESSAGES : sends
+    MATCHES ||--o{ INNINGS : contains
+    MATCHES ||--o{ BALLS : tracks
+    INNINGS ||--o{ BALLS : contains
+    INNINGS ||--o{ PREDICTIONS : receives
+    MATCHES ||--o{ CHAT_MESSAGES : receives
+```
 
-**Completed milestones:**
+### Data Integrity
 
-- M1 — JWT authentication and role-based authorization.
-- M2 — Persistent ball simulator, scoring engine and match REST APIs.
+- UUID primary keys for users.
+- Unique email addresses for user accounts.
+- Server-controlled fan and admin roles.
+- Unique match-level ball sequence numbers.
+- Composite foreign keys to prevent cross-match innings references.
+- One prediction per user, innings, and over.
+- Valid prediction buckets: 0-5, 6-10, and 11+.
+- Valid prediction points: 0, 3, and 10.
+- New deliveries are persisted with fallback commentary; legacy rows may contain null commentary. Migration 002 adds commentary_source and commentary_updated_at.
+- Zero-based over numbering.
+- Continuous innings numbering across simulated match cycles.
+- Continuous ball sequence numbering without resetting between innings.
 
-## Day 3 — Real-Time Communication and Predictions
+### Database Indexing
 
-**Date:** December 23, 2026
+- Unique composite index on match_id and seq for efficient event replay.
+- Composite index on innings_id and over_number for ball aggregation.
+- Composite index on innings_id and over_number for prediction settlement.
+- Composite index on match_id and created_at for chat history.
 
-**Status:** Implementation and local verification completed; Git checkpoint pending.
+### Database Migrations
 
-### M3 — Real-Time WebSocket Delivery
+The initial database schema is maintained in:
 
-**Status:** Completed and verified locally.
+`backend/database/migrations/001_initial_schema.sql`
 
-### Completed
+The initial migration creates six tables and 14 indexes, including indexes automatically generated by primary key and unique constraints.
 
-- [x] Installed and configured native WebSocket library (`ws`).
-- [x] Integrated WebSocket server with the existing HTTP server.
-- [x] Implemented match-specific client subscriptions.
-- [x] Implemented real-time ball broadcasting.
-- [x] Implemented broadcasting after successful database commits.
-- [x] Verified simulator restart recovery and sequence persistence.
-- [x] Implemented historical scoreboard reconstruction using PostgreSQL CTEs and window functions.
-- [x] Normalized historical and live ball event structures.
-- [x] Implemented sequence-based reconnection.
-- [x] Implemented missed-ball replay using the `since` parameter.
-- [x] Implemented live-event buffering during replay.
-- [x] Implemented duplicate delivery prevention.
-- [x] Implemented chronological event delivery.
-- [x] Implemented per-match Promise-based execution queues.
-- [x] Implemented WebSocket match and sequence validation.
-- [x] Implemented WebSocket error handling.
-- [x] Implemented WebSocket subscription cleanup.
-- [x] Verified reconnection and missed-ball recovery.
-- [x] Verified 50 concurrent WebSocket clients.
-- [x] Verified concurrent admin simulation requests.
-- [x] Created reusable integration test scripts.
+The initial migration has been applied and verified in PostgreSQL 18. Migration `backend/database/migrations/002_ball_commentary.sql` adds commentary source and update timestamp columns and has also been applied locally.
 
-### Day 3 — M3 Testing Results
+### Database Seeding
 
-| Test | Result |
-|---|---|
-| JavaScript syntax validation | Passed |
-| Unit tests at M3 checkpoint | 14/14 passed |
-| WebSocket initialization | Passed |
-| Match-specific subscriptions | Passed |
-| Live ball broadcasting | Passed |
-| Restart recovery | Passed |
-| Historical scoreboard reconstruction | Passed |
-| Reconnection after 15 seconds | Passed |
-| Missed-ball replay | Passed |
-| Concurrent WebSocket clients | 50/50 passed |
-| Total delivered events | 250/250 |
-| Average delivery latency | 15.38 ms |
-| Maximum delivery latency | 28 ms |
-| Local latency requirement | Passed |
-| Concurrent admin simulation requests | 10/10 passed |
-| Missing deliveries in tests | 0 |
-| Duplicate deliveries in tests | 0 |
-| Sequence ordering | Passed |
+The initial demo match is created using:
 
-### Integration Test Scripts
+`backend/database/seeds/001_demo_match.sql`
 
-- `backend/scripts/test-reconnect.js`
-- `backend/scripts/test-websocket-load.js`
-- `backend/scripts/test-concurrent-simulation.js`
-- `backend/scripts/test-predictions.js`
-- `backend/scripts/test-leaderboard-live.js`
-- `backend/scripts/recover-pending-predictions.js` (maintenance utility)
+The seed creates:
 
-### M4 — Predictions and Leaderboard
+- Match ID: demo
+- Team A: India
+- Team B: Australia
+- Initial match status: live
+- Initial innings: 1
+- Initial sequence number: 0
 
-Status: Completed and locally verified.
+The seed uses conflict handling to prevent duplicate records and avoid resetting existing match progress.
 
-#### Implemented
+## 7. Real-Time Communication Architecture
 
-- Prediction submission API with JWT authentication.
-- Fan-only prediction authorization.
-- Prediction bucket validation: 0-5, 6-10, 11+.
-- Prediction locking when the target over starts.
-- One prediction per fan per over.
-- Transaction-based concurrent duplicate prevention.
-- Automatic prediction settlement.
-- Correct prediction: 10 points.
-- Adjacent prediction: 3 points.
-- Non-adjacent prediction: 0 points.
-- Historical pending prediction recovery utility.
-- Idempotent prediction settlement.
-- Leaderboard REST API.
-- Real-time leaderboard WebSocket broadcasting.
+### 7.1 WebSocket Connection
 
-#### Verification
-
-- 24 automated unit tests passed.
-- 12 prediction API integration checks passed.
-- Concurrent duplicate prevention verified.
-- Historical settlement recovery verified.
-- Settlement idempotency verified.
-- Automatic live settlement verified.
-- Leaderboard API returned HTTP 200.
-- Unknown match returned HTTP 404.
-- Live leaderboard integration test passed.
-- WebSocket and REST leaderboard responses matched.
-- Final test leaderboard: 33 points from 4 predictions.
-
-#### Implementation Decisions
-
-- Over numbering is zero-based.
-- Partial final overs are settled using actual runs.
-- Unplayed predictions are closed with zero points.
-- Leaderboard aggregates points across all match innings.
-- Pending predictions are excluded from the leaderboard.
-- Leaderboard snapshots are not part of ball sequencing.
-- Reconnecting clients retrieve leaderboard state via REST.
-
-#### Known Limitations
-
-- Testing has been performed locally.
-- Multi-instance synchronization is not implemented.
-- Deployed acceptance testing remains pending.
-- Multi-user leaderboard ranking requires further testing.
-
-## Current Restore Point
-
-**Day:** 3 — December 23, 2026
-
-**Status:** M1–M4 implemented and verified locally. Day 3 documentation and Git checkpoint pending; M5 is next.
-
-### Mandatory Feature Status
-
-| Milestone | Feature | Status |
-|---|---|---|
-| M1 | Authentication and authorization | Completed locally |
-| M2 | Cricket simulator and scoreboard | Completed locally |
-| M3 | Real-time WebSocket delivery and replay | Completed locally |
-| M4 | Predictions and leaderboard | Completed locally |
-| M5 | Fan chat and AI moderation | Pending |
-| M6 | AI commentary and Ask the Match | Pending |
-| M7 | Responsive frontend and accessibility | Pending |
-
-### Implemented REST API Endpoints
-
-| Method | Endpoint | Status |
-|---|---|---|
-| GET | `/api/health` | Implemented |
-| POST | `/api/auth/signup` | Implemented |
-| POST | `/api/auth/login` | Implemented |
-| GET | `/api/matches` | Implemented |
-| GET | `/api/matches/:id/balls?since=seq` | Implemented |
-| POST | `/api/matches/:id/simulate` | Implemented |
-| POST | `/api/matches/:id/predictions` | Implemented (fan) |
-| GET | `/api/matches/:id/leaderboard` | Implemented (public) |
-
-### Implemented WebSocket Endpoint
+Endpoint:
 
 `/ws?matchId=demo&since=<seq>`
 
-### WebSocket Capabilities
+The WebSocket server shares the same HTTP server as the Express REST API.
 
-- Match-specific subscriptions.
-- Real-time ball broadcasting.
-- Continuous sequence numbering.
-- Historical delivery replay.
-- Reconnection using the last received sequence.
-- Live-event buffering during replay.
-- Duplicate prevention.
-- Ordered delivery within a single backend instance.
-- Historical scoreboard reconstruction.
-- Live leaderboard snapshots after prediction settlement.
+Clients subscribe to individual matches and receive sequenced ball events.
 
-### Database Status
+### 7.2 Event Broadcasting
 
-The PostgreSQL database contains six implemented tables:
+1. Simulator generates a delivery.
+2. PostgreSQL transaction persists the delivery.
+3. Match sequence number is updated.
+4. Transaction commits successfully.
+5. WebSocket hub broadcasts the event to subscribed clients.
 
-- `users`
-- `matches`
-- `innings`
-- `balls`
-- `predictions`
-- `chat_messages`
+PostgreSQL remains the source of truth.
 
-All six tables and 14 indexes were verified during initial database setup.
+### 7.3 Reconnection and Replay
 
-The predictions table is actively used; the chat_messages table is ready for M5.
+Clients maintain the last successfully processed sequence number.
 
-### Architectural Decisions
+During reconnection:
 
-- Modular monolith backend architecture.
-- PostgreSQL as the source of truth.
-- Transactional ball persistence.
-- Database row-level locking for sequence consistency.
-- Broadcast events only after successful database commits.
-- Match-specific WebSocket subscriptions.
-- Sequence-based historical replay.
-- In-memory buffering during client reconnection.
-- Per-match execution queues for ordered event publication.
-- PostgreSQL window functions for historical scoreboard reconstruction.
-- Mandatory features prioritized before optional enhancements.
+1. Validate the match ID and sequence number.
+2. Register the client in replay mode.
+3. Buffer incoming live deliveries.
+4. Retrieve historical deliveries from PostgreSQL.
+5. Merge historical and buffered deliveries.
+6. Sort events by sequence number.
+7. Remove duplicate deliveries.
+8. Switch the client to live mode.
 
-### Known Limitations and Technical Debt
+This prevents missed deliveries during the transition between historical replay and live broadcasting.
 
-- WebSocket subscriptions and execution queues are maintained in memory.
-- Current event ordering guarantees apply to a single backend instance.
-- Horizontal scaling requires distributed event coordination.
-- Historical scoreboard reconstruction may become expensive as match history grows.
-- Large historical replays require future memory and backpressure optimization.
-- Latency measurements were performed locally using database creation timestamps.
-- Production WebSocket performance verification is pending.
-- Automated REST API contract tests are pending.
-- Production admin provisioning is pending.
-- Login rate limiting is pending.
-- Authorization middleware must be integrated into upcoming protected feature endpoints.
-- Multi-user leaderboard ranking and deployed acceptance tests remain pending.
-- Frontend integration and end-to-end testing are pending.
+### 7.4 Concurrent Event Ordering
 
-### Pending Tasks
+A per-match Promise-based execution queue serializes simulation requests within a single backend instance.
 
-- [ ] Verify M3 Git checkpoint and commit/push any outstanding Day 3 changes.
-- [ ] Finish M4 architecture documentation and commit/push.
-- [ ] M5 — Live fan chat and AI moderation.
-- [ ] M6 — AI commentary and Ask the Match.
-- [ ] M7 — Responsive React frontend and accessibility.
-- [ ] Complete automated REST API contract tests.
-- [ ] Complete end-to-end integration testing.
-- [ ] Implement production admin provisioning.
-- [ ] Implement login rate limiting.
-- [ ] Verify production WebSocket performance.
-- [ ] Complete README.md.
-- [ ] Complete ARCHITECTURE.md.
-- [ ] Complete AI usage documentation.
-- [ ] Verify environment variable security.
-- [ ] Deploy backend.
-- [ ] Deploy PostgreSQL database.
-- [ ] Deploy frontend.
-- [ ] Verify public application access in incognito mode.
-- [ ] Complete final submission.
+PostgreSQL row-level locking protects sequence updates and database consistency.
 
-### Optional Enhancements
+The next simulation request executes only after the previous transaction and event publication finish.
 
-Implement only after all mandatory features are completed.
+### 7.5 Historical Scoreboard Reconstruction
 
-- [ ] G1 — Redis Pub/Sub and multi-instance scaling.
-- [ ] G2 — AI-generated innings summary.
-- [ ] Bonus — Wicket push notifications.
-- [ ] Bonus — Offline PWA scoreboard.
-- [ ] Bonus — Voice-based Ask the Match.
+PostgreSQL CTEs and window functions reconstruct cumulative scoreboard values for historical deliveries.
 
-### Verification Summary
+Historical and live events contain consistent scoreboard information, including runs, wickets, extras, legal deliveries, overs, run rate and chase target.
 
-- 24/24 automated unit tests passed.
-- 12 prediction API checks passed.
-- 50 WebSocket clients and 250 deliveries verified locally.
-- Reconnection and concurrent simulation tests passed.
-- Historical recovery, automatic settlement and live leaderboard tests passed.
-- Final test leaderboard: 33 points from four settled predictions.
+### 7.6 Performance Verification
 
-### Next Task
+Local integration testing verified:
 
-**Day 4 — M5: Fan Chat and AI Moderation**
+- 50 concurrent WebSocket clients.
+- 250 delivered events.
+- Average latency: 15.38 ms.
+- Maximum latency: 28 ms.
+- Successful reconnection after a 15-second disconnection.
+- 10 concurrent admin simulation requests.
+- No missing, duplicate or out-of-order deliveries observed.
 
-Implement persistent authenticated chat, rate limiting, AI moderation and real-time chat broadcasting. Continue with M6 (non-blocking AI commentary and grounded Ask the Match), then frontend initialization.
+### 7.7 Trade-offs
+
+The current architecture uses in-memory subscriptions and per-match execution queues for simplicity.
+
+Distributed coordination is required when deploying multiple backend instances. Redis Pub/Sub is a potential scaling enhancement, alongside a coordinated simulator and ordered event publication strategy.
+
+Historical reconstruction queries may require optimization as stored match history grows.
+
+Production latency and scalability testing remain pending.
+
+## 8. Scalability and Trade-offs
+
+The current deployment design targets one backend instance. In-memory subscriptions, simulation queues, AI queues and rate limits are process-local.
+
+For larger audiences, introduce distributed event coordination (such as Redis Pub/Sub), a single coordinated simulator, shared rate limits and bounded replay/backpressure. PostgreSQL remains the durable replay source. Historical window queries and leaderboard aggregation require profiling as history grows. Production capacity and multi-instance ordering have not been verified.
+
+## 9. Authentication and Authorization
+
+### Authentication
+
+- Users register using their name, email, and password.
+- Passwords are hashed using bcrypt with a cost factor of 12.
+- JWT tokens are generated after successful signup or login.
+- JWT tokens expire after 24 hours under the current configuration.
+- Protected endpoints require a Bearer token.
+- Parameterized SQL queries prevent SQL injection.
+
+### Authorization
+
+- Supported roles: fan and admin.
+- Public signup always creates a fan account.
+- Admin privileges are assigned through controlled database operations.
+- Authentication middleware verifies JWT signatures and expiration.
+- Authorization middleware checks the user's current database role.
+- Unauthenticated requests return HTTP 401.
+- Unauthorized role access returns HTTP 403.
+
+### Security Verification
+
+All 11 manual authentication and authorization tests passed, including duplicate email handling, password hashing, invalid tokens, privilege escalation prevention, and role-based access.
+
+Authentication and authorization middleware are integrated into the admin-only simulation endpoint.
+
+All four simulation endpoint tests passed:
+
+| Test | Expected Status | Result |
+|---|---|---|
+| Unauthenticated request | 401 Unauthorized | Passed |
+| Fan account request | 403 Forbidden | Passed |
+| Admin account request | 200 OK | Passed |
+| Unknown match request by admin | 404 Not Found | Passed |
+
+Authentication now protects predictions, chat and Ask. Predictions and chat require the fan role; Ask accepts authenticated users. Production admin provisioning and login rate limiting remain pending.
+
+## 10. REST API Architecture
+
+The backend follows a layered architecture:
+
+Routes → Controllers → Services → Repositories → PostgreSQL
+
+The simulator service uses a dedicated database transaction for atomic delivery persistence and match state updates.
+
+### API Request Flow
+
+```mermaid
+flowchart TD
+    A["Client Request"]
+    B["Express Routes"]
+    C["Authentication and Authorization<br/>For Protected Endpoints"]
+    D["Controllers"]
+    E["Services"]
+    F["Repositories"]
+    G[("PostgreSQL")]
+
+    A --> B
+    B -->|Protected| C
+    C --> D
+    B -->|Public| D
+    D --> E
+    E --> F
+    F <--> G
+    E <-->|Simulator Transaction| G
+```
+
+### Implemented API Endpoints
+
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | /api/health | Public |
+| POST | /api/auth/signup | Public |
+| POST | /api/auth/login | Public |
+| GET | /api/matches | Public |
+| GET | /api/matches/:id/balls?since=seq | Public |
+| POST | /api/matches/:id/simulate | Admin only |
+| POST | /api/matches/:id/predictions | Fan |
+| GET | /api/matches/:id/leaderboard | Public |
+| POST | /api/matches/:id/chat | Fan |
+| POST | /api/matches/:id/ask | Authenticated |
+
+### API Design Decisions
+
+- Parameterized SQL queries prevent SQL injection.
+- Database transactions ensure atomic ball persistence.
+- Row-level locking prevents conflicting sequence updates.
+- Ball history uses ascending sequence numbers for reliable replay.
+- Automatic and manual simulation reuse the same simulator service.
+- Match listing retrieves the current scoreboard from persistent ball data.
+- WebSocket broadcasting occurs after successful database commits.
+
+### Ball Simulator
+
+The ball simulator generates cricket deliveries automatically for the always-live demo match.
+
+#### Simulator Features
+
+- Generates deliveries automatically every three seconds under normal operation.
+- Uses weighted random probabilities for cricket outcomes.
+- Supports dot balls, singles, doubles, triples, boundaries, wickets, wides, and no-balls.
+- Calculates runs, wickets, extras, overs, and run rate.
+- Excludes illegal deliveries from the legal ball count.
+- Automatically transitions between innings.
+- Supports target-based chase completion.
+- Maintains continuous match cycles and sequence numbers.
+- Persists every generated delivery in PostgreSQL.
+- Prevents overlapping automatic simulator executions.
+- Supports manual delivery generation through an admin-only API.
+
+### Simulator Execution Flow
+
+```mermaid
+flowchart TD
+    A["Automatic Timer or Admin Request"]
+    B["Begin Database Transaction"]
+    C["Lock Match Record"]
+    D["Read Current Innings and Score"]
+    E["Generate Random Delivery"]
+    F["Assign Next Sequence Number"]
+    G["Persist Ball Event"]
+    H["Calculate Updated Scoreboard"]
+    I{"Innings Complete?"}
+    J["Complete Current Innings"]
+    K["Create Next Innings"]
+    L["Commit Database Transaction"]
+    M["Return Persisted Ball Event"]
+    N["WebSocket Broadcast"]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    I -->|Yes| J
+    J --> K
+    K --> L
+    I -->|No| L
+    L --> M
+    M --> N
+```
+
+### Cricket Scoring Rules
+
+- Each innings supports a maximum of 20 overs.
+- Each over contains six legal deliveries.
+- An innings ends after 10 wickets or 20 completed overs.
+- A chasing innings also ends when the target is reached.
+- Wides and no-balls add extra runs without increasing the legal delivery count.
+- Run rate is calculated using total runs and legal deliveries.
+- Over notation represents completed overs and remaining legal deliveries.
+
+### Sequence-Based Ball History
+
+The ball history endpoint retrieves all deliveries after the provided sequence number.
+
+Example:
+
+`GET /api/matches/demo/balls?since=210`
+
+The endpoint returns deliveries with sequence numbers greater than 210 in ascending order.
+
+- Sequence numbers are unique within each match.
+- Sequence numbers continue across innings and match cycles.
+- Invalid sequence numbers return HTTP 400.
+- Unknown matches return HTTP 404.
+- Requests with no missed deliveries return an empty balls array.
+- Historical deliveries are retrieved directly from PostgreSQL.
+
+This mechanism provides the foundation for WebSocket reconnection and missed-event replay.
+
+### Testing and Verification
+
+| Component | Result |
+|---|---|
+| Scoring engine unit tests | 8/8 passed |
+| Ball generator unit tests | 6/6 passed |
+| Match listing API | Passed |
+| Ball history API tests | 4/4 passed |
+| Admin simulation API tests | 4/4 passed |
+| Database persistence | Verified |
+| Automatic innings transition | Verified |
+| Continuous match cycling | Verified |
+| Sequence continuity | Verified |
+
+A ball history test successfully retrieved 137 consecutive deliveries from sequence 211 through 347 without missing or incorrectly ordered events.
+
+### Current Limitations
+
+- Ball history retrieval does not yet use pagination or batching.
+- The simulator implements simplified cricket rules.
+- Production API contract, load and end-to-end verification remain pending.
+- Frontend integration is pending.
+
+## 11. Prediction and Leaderboard Architecture
+
+Fans submit one prediction per innings and upcoming over using buckets `0-5`, `6-10`, or `11+`. The server locks the match row, checks the prediction window and inserts under a unique constraint. Predictions lock when the target over starts.
+
+```mermaid
+flowchart TD
+    A[Fan prediction] --> B[Authentication and validation]
+    B --> C[Lock match row]
+    C --> D{Window open?}
+    D -->|Yes| E[Persist prediction]
+    D -->|No| F[HTTP 409]
+    E --> G[(PostgreSQL)]
+```
+
+Settlement runs inside the simulator transaction when an over or innings completes. Actual runs include extras. Correct buckets earn 10 points, adjacent buckets 3, and other buckets 0. Partial final overs use actual runs; unplayed predictions receive zero points.
+
+```mermaid
+flowchart TD
+    A[Over or innings completes] --> B[Calculate actual runs]
+    B --> C[Settle pending predictions]
+    C --> D[Commit transaction]
+    D --> E[Aggregate leaderboard]
+    E --> F[Broadcast leaderboard snapshot]
+```
+
+Rank by total points descending, correct predictions descending, then user ID ascending. Pending predictions are excluded. Leaderboard events are not sequenced ball events; reconnecting clients fetch the current REST snapshot. The recovery script settles eligible historical predictions idempotently; distinct delivery counts prevent join multiplication. Full multi-user recovery and ranking tests remain pending.
+
+## 12. Real-Time Fan Chat
+
+Chat requires an authenticated fan. The per-user limit is five requests per ten seconds. Input is trimmed and limited to 500 characters. Gemini moderates before persistence; approved messages are stored and broadcast to match subscribers. Rejected content returns HTTP 422, rate limiting returns 429, and unavailable moderation returns 503.
+
+```mermaid
+flowchart TD
+    A[Chat request] --> B[JWT and fan role]
+    B --> C[Rate limiter]
+    C --> D[Input and match validation]
+    D --> E[Gemini moderation]
+    E -->|Approved| F[(PostgreSQL)]
+    E -->|Rejected| G[HTTP 422]
+    E -->|Unavailable| H[HTTP 503]
+    F --> I[Match WebSocket broadcast]
+```
+
+Moderation is fail-closed. Chat history retrieval and missed-message replay are not implemented. Rate limits are process-local.
+
+## 13. Non-Blocking AI Commentary
+
+Each new delivery is persisted with deterministic fallback commentary and broadcast after commit. AI enrichment is queued asynchronously. Batches collect three deliveries or flush after nine seconds; the queue has two workers and at most 20 pending batches. AI updates are persisted and broadcast by original sequence number.
+
+```mermaid
+flowchart TD
+    A[Generate delivery] --> B[Create fallback commentary]
+    B --> C[Persist and commit]
+    C --> D[Broadcast ball]
+    D --> E[Enqueue commentary batch]
+    E --> F[Quota limiter and Gemini]
+    F --> G{Valid commentary?}
+    G -->|Yes| H[Update stored commentary]
+    H --> I[Broadcast commentary update]
+    G -->|No or failure| J[Retain fallback]
+```
+
+The validator checks selected factual inconsistencies against delivery data, but is heuristic. Batch sequence identifiers are checked for missing or duplicate results. Clients should merge commentary by sequence and tolerate updates arriving before replayed balls. Missed commentary updates require refreshing stored history.
+
+## 14. Grounded Ask the Match
+
+Authenticated users may submit three requests per minute. Gemini classifies questions into predefined intents; the backend retrieves match facts using parameterized read-only SQL and formats answers deterministically. Supported topics include current score, wickets, overs, run rate, extras, boundaries, last delivery, last completed over, target, runs required, required run rate, remaining balls and match status.
+
+```mermaid
+flowchart TD
+    A[Question] --> B[JWT and rate limiter]
+    B --> C[Validate input and match]
+    C --> D[Gemini intent classification]
+    D --> E{Supported intent?}
+    E -->|Yes| F[Read stored match facts]
+    F --> G[Deterministic answer formatter]
+    E -->|No| H[Unsupported question response]
+    G --> I[API response]
+    H --> I
+```
+
+The model neither writes SQL nor supplies final numerical statistics. Unsupported questions receive a refusal; provider failures return HTTP 503. Classification can still misinterpret a question. Arbitrary historical/player statistics and multi-intent questions are not supported.
+
+## 15. AI Reliability and Trade-offs
+
+- Runtime AI uses the configured Gemini model; API credentials remain in environment variables.
+- Global AI request budget: 14 per minute; commentary budget: 8 per minute, reserving capacity for interactive features.
+- HTTP 429 triggers cooldown (default 60 seconds); selected transient server errors receive bounded retries (up to three attempts total).
+- AI commentary failures retain fallback; moderation fails closed; Ask returns an unavailable response on classification failure.
+- Queue overflow or restart may lose pending enrichment work, but persisted deliveries remain available.
+- Local quotas do not account for other applications or instances. Continuous daily AI capacity must be verified before deployment.
+
+### Local Verification (Day 4)
+
+| Check | Result |
+|---|---|
+| Unit tests | 91/91 passed |
+| Ask API integration with rate limiter | 11/11 passed |
+| AI moderation | 7/7 passed |
+| AI intent classification | 6/6 passed |
+| Commentary validator (included in unit tests) | 24/24 passed |
+| Live commentary regression | 12 consecutive deliveries |
+| Sample AI commentary persistence | 12/12 |
+| Average / maximum delivery interval | 3002.09 / 3019 ms |
+| Earlier WebSocket load test | 50 clients, 250/250 deliveries |
+
+The measured delivery intervals are slightly above three seconds; a strict three-second production guarantee has not been established. AI coverage in the sample does not guarantee continuous AI coverage. M1–M6 core features are implemented and locally tested. M7 frontend, production deployment, public-link acceptance and production performance verification remain pending.

@@ -19,6 +19,22 @@ const {
     listLeaderboard
 } = require("../controllers/leaderboard.controller");
 
+const {
+    createChat
+} = require("../controllers/chat.controller");
+
+const {
+    chatRateLimit
+} = require("../middleware/chatRateLimit.middleware");
+
+const {
+    askQuestion
+} = require("../controllers/ask.controller");
+
+const {
+    askRateLimit
+} = require("../middleware/askRateLimit.middleware");
+
 const router = express.Router();
 
 router.get("/", listMatches);
@@ -40,5 +56,20 @@ router.post(
 );
 
 router.get("/:id/leaderboard", listLeaderboard);
+
+router.post(
+    "/:id/chat",
+    authenticate,
+    authorize("fan"),
+    chatRateLimit,
+    createChat
+);
+
+router.post(
+    "/:id/ask",
+    authenticate,
+    askRateLimit,
+    askQuestion
+);
 
 module.exports = router;

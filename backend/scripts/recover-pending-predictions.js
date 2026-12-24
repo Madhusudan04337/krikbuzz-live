@@ -27,10 +27,9 @@ async function recoverPendingPredictions() {
                 p.innings_id,
                 p.over_number,
                 i.status AS innings_status,
-                COUNT(b.id) AS deliveries,
-                COUNT(b.id) FILTER (
-                    WHERE b.is_legal
-                ) AS legal_balls
+                COUNT(DISTINCT b.id) AS deliveries,
+                COUNT(DISTINCT b.id) FILTER (WHERE b.is_legal)
+                AS legal_balls
              FROM predictions p
              JOIN innings i
                 ON i.id = p.innings_id

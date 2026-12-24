@@ -22,6 +22,14 @@ const {
     buildLeaderboard
 } = require("./leaderboard.service");
 
+const {
+    generateFallbackCommentary
+} = require("../simulator/commentary");
+
+const {
+    enqueueCommentary
+} = require("./commentary.processor");
+
 async function simulateBallTransaction(matchId = "demo") {
     const client = await pool.connect();
 
@@ -79,22 +87,37 @@ async function simulateBallTransaction(matchId = "demo") {
         const ballNumber =
             (previousScore.legalBalls % 6) + 1;
 
+        const fallbackCommentary =
+            generateFallbackCommentary({
+                ...ball,
+                battingTeam: innings.batting_team
+            });
+
         // Persist the new delivery.
         const insertResult = await client.query(
-            `INSERT INTO balls (
-                match_id,
-                innings_id,
-                seq,
-                over_number,
-                ball_number,
-                batter_runs,
-                extra_runs,
-                extra_type,
-                is_wicket,
-                is_legal
-            )
-            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
-            RETURNING *`,
+            `
+    INSERT INTO balls (
+        match_id,
+        innings_id,
+        seq,
+        over_number,
+        ball_number,
+        batter_runs,
+        extra_runs,
+        extra_type,
+        is_wicket,
+        is_legal,
+        commentary,
+        commentary_source,
+        commentary_updated_at
+    )
+    VALUES (
+        $1, $2, $3, $4, $5,
+        $6, $7, $8, $9, $10,
+        $11, 'fallback', NOW()
+    )
+    RETURNING *
+    `,
             [
                 matchId,
                 innings.id,
@@ -105,7 +128,8 @@ async function simulateBallTransaction(matchId = "demo") {
                 ball.extra_runs,
                 ball.extra_type,
                 ball.is_wicket,
-                ball.is_legal
+                ball.is_legal,
+                fallbackCommentary
             ]
         );
 
@@ -240,6 +264,15 @@ async function simulateBallTransaction(matchId = "demo") {
             broadcastToMatch(matchId, event);
         } catch (error) {
             console.error("Broadcast error:", error.message);
+        }
+
+        try {
+            enqueueCommentary(matchId, event);
+        } catch (error) {
+            console.error(
+                "Commentary enqueue error:",
+                error.message
+            );
         }
 
         const leaderboardChanged =
