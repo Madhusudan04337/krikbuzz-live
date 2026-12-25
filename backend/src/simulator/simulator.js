@@ -42,10 +42,20 @@ function startSimulator(interval = 3000) {
     console.log("Demo match simulator started");
 }
 
-function stopSimulator() {
+
+async function stopSimulator() {
     clearInterval(timer);
     timer = null;
+
+    while (running) {
+        await new Promise(resolve =>
+            setTimeout(resolve, 50)
+        );
+    }
+
+    console.log("Demo match simulator stopped");
 }
+
 
 module.exports = {
     startSimulator,

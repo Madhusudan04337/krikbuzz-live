@@ -31,6 +31,12 @@ function initializeWebSocket(server) {
     wss.on("connection", async (socket, request) => {
         let matchId = null;
 
+        socket.isAlive = true;
+
+        socket.on("pong", () => {
+            socket.isAlive = true;
+        });
+
         socket.on("error", (error) => {
             console.error(
                 "WebSocket client error:",
@@ -145,6 +151,30 @@ function initializeWebSocket(server) {
             socket.close(1011, "Internal server error");
         }
     });
+
+
+    const heartbeatInterval = setInterval(() => {
+        for (const socket of wss.clients) {
+            if (socket.readyState !== WebSocket.OPEN) {
+                continue;
+            }
+
+            if (socket.isAlive === false) {
+                socket.terminate();
+                continue;
+            }
+
+            socket.isAlive = false;
+            socket.ping();
+        }
+    }, 30000);
+
+    heartbeatInterval.unref();
+
+    wss.on("close", () => {
+        clearInterval(heartbeatInterval);
+    });
+
 
     console.log("WebSocket server initialized");
 

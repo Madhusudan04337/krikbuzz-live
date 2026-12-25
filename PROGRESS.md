@@ -469,3 +469,70 @@ Frontend implementation completed and production build verified.
 4. Deploy application and PostgreSQL database.
 5. Verify public live URL and WebSocket performance.
 6. Complete README and submission documentation.
+
+
+## December 26, 2026 — Production Hardening
+
+### Completed
+
+- Integrated React production build with Express.
+- Implemented same-origin REST API and WebSocket hosting.
+- Added JSON responses for unknown API endpoints.
+- Added cloud PostgreSQL DATABASE_URL support.
+- Configured PostgreSQL connection pool limits.
+- Added Helmet security headers.
+- Implemented login and signup rate limiting.
+- Added WebSocket heartbeat protection.
+- Added WebSocket backpressure protection.
+- Bounded pending WebSocket replay events.
+- Implemented graceful shutdown for HTTP, WebSocket,
+  simulator, commentary processor and PostgreSQL.
+- Verified SIGTERM shutdown with exit code 0.
+
+### Verification Results
+
+- Backend unit tests: 91/91 passed.
+- WebSocket concurrent clients: 50/50 passed.
+- Total WebSocket deliveries: 250/250.
+- Average WebSocket latency: 13.20 ms.
+- Maximum WebSocket latency: 25 ms.
+- Missing deliveries: 0.
+- Duplicate deliveries: 0.
+- Reconnection and ordered replay: passed.
+- Backend production dependency vulnerabilities: 0 reported.
+- Frontend production dependency vulnerabilities: 0 reported.
+- Frontend ESLint: passed.
+- Frontend production build: passed.
+- Frontend build duration: 2.42 seconds.
+- JavaScript bundle gzip size: 83.35 KB.
+- Git diff whitespace validation: passed.
+- Local environment file ignored by Git.
+
+### Known Limitations
+
+- AI commentary temporarily disabled due to provider quota.
+- Sustainable production AI capacity remains unresolved.
+- Slow-client overload and stale heartbeat termination
+  require dedicated tests.
+- Large historical replays require further optimization.
+- Rate limiting and WebSocket subscriptions are process-local.
+- Shutdown with active AI requests requires verification.
+- Production browser CSP compatibility requires verification.
+- Public deployment and remote load testing remain pending.
+- Complete Git history secret audit remains pending.
+
+### Restore Point
+
+Production serving, database configuration, security
+middleware, WebSocket reliability and graceful shutdown.
+
+### Next Steps
+
+1. Configure Docker multi-stage build.
+2. Configure managed PostgreSQL.
+3. Apply database migrations and demo seed.
+4. Deploy the application.
+5. Verify public REST API and WebSocket connectivity.
+6. Configure sustainable AI capacity.
+7. Complete README and architecture documentation.
+8. Perform final submission verification.

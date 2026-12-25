@@ -1,4 +1,8 @@
+
 const { WebSocket } = require("ws");
+
+const MAX_BUFFERED_BYTES = 1024 * 1024;
+const MAX_PENDING_EVENTS = 1000;
 
 const subscriptions = new Map();
 
@@ -31,7 +35,22 @@ function sendEvent(socket, event) {
         return false;
     }
 
-    socket.send(JSON.stringify(event), (error) => {
+    const payload = JSON.stringify(event);
+
+    if (
+        socket.bufferedAmount +
+        Buffer.byteLength(payload) >
+        MAX_BUFFERED_BYTES
+    ) {
+        console.warn(
+            "Disconnecting slow WebSocket client"
+        );
+
+        socket.terminate();
+        return false;
+    }
+
+    socket.send(payload, (error) => {
         if (error) {
             console.error("Send error:", error.message);
             socket.terminate();
@@ -43,12 +62,15 @@ function sendEvent(socket, event) {
 
 function sendBall(socket, state, event) {
     if (event.seq <= state.lastSeq) {
-        return;
+        return true;
     }
 
-    if (sendEvent(socket, event)) {
-        state.lastSeq = event.seq;
+    if (!sendEvent(socket, event)) {
+        return false;
     }
+
+    state.lastSeq = event.seq;
+    return true;
 }
 
 function broadcastToMatch(matchId, event) {
@@ -67,6 +89,19 @@ function broadcastToMatch(matchId, event) {
         }
 
         if (state.replaying) {
+            if (
+                state.pending.length >=
+                MAX_PENDING_EVENTS
+            ) {
+                console.warn(
+                    "WebSocket replay buffer limit exceeded"
+                );
+
+                state.pending = [];
+                socket.terminate();
+                continue;
+            }
+
             state.pending.push(event);
         } else {
             sendBall(socket, state, event);
@@ -85,7 +120,10 @@ function finishReplay(matchId, socket, historicalBalls) {
     ].sort((a, b) => a.seq - b.seq);
 
     for (const event of events) {
-        sendBall(socket, state, event);
+        if (!sendBall(socket, state, event)) {
+            state.pending = [];
+            return;
+        }
     }
 
     state.pending = [];

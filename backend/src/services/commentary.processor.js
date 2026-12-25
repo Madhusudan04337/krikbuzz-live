@@ -44,6 +44,7 @@ const commentaryQueue = new TaskQueue({
 });
 
 const batches = new Map();
+let shuttingDown = false;
 
 async function processBatch(matchId, events) {
     let commentaries;
@@ -134,7 +135,7 @@ function flushBatch(matchId) {
 
 function enqueueCommentary(matchId, event) {
 
-    if (!AI_COMMENTARY_ENABLED) {
+    if (!AI_COMMENTARY_ENABLED || shuttingDown) {
         return false;
     }
 
@@ -178,7 +179,29 @@ function getCommentaryQueueStats() {
     };
 }
 
+
+async function stopCommentaryProcessor() {
+    shuttingDown = true;
+
+    for (const batch of batches.values()) {
+        clearTimeout(batch.timer);
+    }
+
+    batches.clear();
+
+    commentaryQueue.pending.length = 0;
+
+    while (commentaryQueue.getStats().active > 0) {
+        await new Promise(resolve =>
+            setTimeout(resolve, 100)
+        );
+    }
+
+    console.log("Commentary processor stopped");
+}
+
 module.exports = {
     enqueueCommentary,
-    getCommentaryQueueStats
+    getCommentaryQueueStats,
+    stopCommentaryProcessor
 };
