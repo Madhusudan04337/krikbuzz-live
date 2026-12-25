@@ -1,6 +1,26 @@
-export default function Scoreboard({ match }) {
+import {
+  Radio,
+  Activity,
+  Target,
+  TrendingUp,
+  Clock3,
+} from 'lucide-react';
+
+import BallBadge from '../../components/BallBadge';
+import './scoreboard.css';
+
+const TEAM_FLAGS = {
+  India: '🇮🇳',
+  Australia: '🇦🇺',
+};
+
+export default function Scoreboard({ match, balls = [] }) {
   if (!match || !match.scoreboard) {
-    return <p>No match data available.</p>;
+    return (
+      <div className="panel state-panel">
+        <p>No match data available.</p>
+      </div>
+    );
   }
 
   const {
@@ -16,58 +36,229 @@ export default function Scoreboard({ match }) {
     inningsCompleted,
   } = match;
 
-  const { runs, wickets, overs, runRate, extras, legalBalls } = scoreboard;
+  const {
+    runs,
+    wickets,
+    overs,
+    runRate,
+    extras,
+    legalBalls,
+  } = scoreboard;
 
   const matchNumber = Math.ceil(currentInnings / 2);
   const inningsNumber = currentInnings % 2 === 0 ? 2 : 1;
 
-  const ballsRemaining = inningsCompleted ? 0 : Math.max(0, 120 - legalBalls);
+  const ballsRemaining = inningsCompleted
+    ? 0
+    : Math.max(0, 120 - legalBalls);
 
-  const runsRequired = target == null ? null : Math.max(0, target - runs);
+  const runsRequired = target == null
+    ? null
+    : Math.max(0, target - runs);
 
   const requiredRunRate =
     runsRequired !== null && ballsRemaining > 0
-      ? Number(((runsRequired * 6) / ballsRemaining).toFixed(2))
+      ? Number(
+          ((runsRequired * 6) / ballsRemaining).toFixed(2)
+        )
       : null;
 
-  {
-    target != null && (
-      <div>
-        <p>Target: {target}</p>
-        <p>Runs Required: {runsRequired}</p>
-        <p>Balls Remaining: {ballsRemaining}</p>
+  const progress = Math.min(
+    100,
+    (legalBalls / 120) * 100
+  );
 
-        {requiredRunRate !== null && (
-          <p>Required Run Rate: {requiredRunRate}</p>
-        )}
-      </div>
-    );
-  }
+  const recentBalls = [...balls]
+    .filter(ball => ball.innings === currentInnings)
+    .sort((a, b) => a.seq - b.seq)
+    .slice(-6);
 
   return (
-    <section aria-label="Match scoreboard">
-      <h2>
-        {teamA} vs {teamB}
-      </h2>
+    <section
+      className="panel scoreboard"
+      aria-label="Match scoreboard"
+    >
+      <div className="scoreboard-header">
+        <div className="scoreboard-status">
+          <span className="status-badge">
+            <Radio size={14} aria-hidden="true" />
+            {status.toUpperCase()}
+          </span>
 
-      <p>Status: {status.toUpperCase()}</p>
+          <span className="match-format">T20</span>
+        </div>
 
-      <p>
-        Demo Match {matchNumber} | Innings {inningsNumber}
-      </p>
+        <span className="match-reference">
+          Demo Match {matchNumber}
+        </span>
+      </div>
 
-      <h3>{battingTeam}</h3>
+      <div className="match-heading">
+        <h2>{teamA} vs {teamB}</h2>
 
-      <h1>
-        {runs}/{wickets}
-      </h1>
+        <p>
+          {inningsNumber === 1
+            ? 'First innings'
+            : 'Second innings'}
+        </p>
+      </div>
 
-      <p>Overs: {overs} / 20</p>
-      <p>Run Rate: {runRate}</p>
-      <p>Extras: {extras}</p>
-      <p>Legal Balls: {legalBalls}</p>
-      <p>Bowling Team: {bowlingTeam}</p>
-      <p>Last Sequence: {lastSeq}</p>
+      <div className="scoreboard-teams">
+        <div className="batting-team">
+          <span className="team-label">BATTING</span>
+
+          <div className="team-name">
+            <span className="team-flag" aria-hidden="true">
+              {TEAM_FLAGS[battingTeam] || '🏏'}
+            </span>
+
+            <h3>{battingTeam}</h3>
+          </div>
+
+          <div className="live-score">
+            {runs}
+            <span>/{wickets}</span>
+          </div>
+
+          <p className="overs-display">
+            {overs} / 20 overs
+          </p>
+        </div>
+
+        <div className="versus-label">VS</div>
+
+        <div className="bowling-team">
+          <span className="team-label">BOWLING</span>
+
+          <div className="team-name">
+            <span className="team-flag" aria-hidden="true">
+              {TEAM_FLAGS[bowlingTeam] || '🏏'}
+            </span>
+
+            <h3>{bowlingTeam}</h3>
+          </div>
+
+          <span className="bowling-caption">
+            {inningsCompleted
+              ? 'Innings completed'
+              : 'In the field'}
+          </span>
+        </div>
+      </div>
+
+      <div className="overs-progress">
+        <div className="progress-label">
+          <span>Innings progress</span>
+          <span>{legalBalls} / 120 legal balls</span>
+        </div>
+
+        <div
+          className="overs-track"
+          role="progressbar"
+          aria-label="Innings legal deliveries"
+          aria-valuemin={0}
+          aria-valuemax={120}
+          aria-valuenow={legalBalls}
+        >
+          <div
+            className="overs-fill"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+      </div>
+
+      <div className="scoreboard-stats">
+        <div className="score-stat">
+          <span>
+            <TrendingUp size={15} aria-hidden="true" />
+            Run rate
+          </span>
+
+          <strong>{runRate.toFixed(2)}</strong>
+        </div>
+
+        <div className="score-stat">
+          <span>
+            <Activity size={15} aria-hidden="true" />
+            Extras
+          </span>
+
+          <strong>{extras}</strong>
+        </div>
+
+        <div className="score-stat">
+          <span>
+            {target != null ? (
+              <Target size={15} aria-hidden="true" />
+            ) : (
+              <Clock3 size={15} aria-hidden="true" />
+            )}
+
+            {target != null ? 'Target' : 'Balls left'}
+          </span>
+
+          <strong>
+            {target != null ? target : ballsRemaining}
+          </strong>
+        </div>
+      </div>
+
+      {target != null && (
+        <div className="chase-panel">
+          <div className="chase-message">
+            <Target size={20} aria-hidden="true" />
+
+            <strong>
+              {runsRequired === 0
+                ? `${battingTeam} reached the target!`
+                : inningsCompleted
+                  ? `${battingTeam} finished ${runsRequired} runs short of the target.`
+                  : `${battingTeam} needs ${runsRequired} runs from ${ballsRemaining} balls.`}
+            </strong>
+          </div>
+
+          <div className="chase-stats">
+            <div>
+              <span>Runs required</span>
+              <strong>{runsRequired}</strong>
+            </div>
+
+            <div>
+              <span>Balls remaining</span>
+              <strong>{ballsRemaining}</strong>
+            </div>
+
+            <div>
+              <span>Required RR</span>
+
+              <strong>
+                {requiredRunRate == null
+                  ? '—'
+                  : requiredRunRate.toFixed(2)}
+              </strong>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="recent-deliveries">
+        <span>Recent deliveries</span>
+
+        <div className="recent-ball-list">
+          {recentBalls.length ? (
+            recentBalls.map(ball => (
+              <BallBadge key={ball.seq} ball={ball} />
+            ))
+          ) : (
+            <small>Waiting for deliveries...</small>
+          )}
+        </div>
+      </div>
+
+      <div className="scoreboard-footer">
+        <span>Simulated live match</span>
+        <span>Sequence #{lastSeq}</span>
+      </div>
     </section>
   );
 }

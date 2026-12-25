@@ -1,4 +1,15 @@
 import { useState } from 'react';
+
+import {
+  Target,
+  LockKeyhole,
+  Clock3,
+  CheckCircle2,
+  AlertCircle,
+  LoaderCircle,
+  Trophy,
+} from 'lucide-react';
+
 import { useAuth } from '../../hooks/useAuth';
 import { predictionApi } from '../../services/prediction.api';
 
@@ -7,6 +18,14 @@ import {
   getNextPredictionOver,
 } from '../../utils/prediction';
 
+import './predictions.css';
+
+const BUCKET_LABELS = {
+  '0-5': 'Low scoring',
+  '6-10': 'Balanced',
+  '11+': 'High scoring',
+};
+
 export default function PredictionPanel({ match, balls }) {
   const { token, isAuthenticated, isFan } = useAuth();
 
@@ -14,13 +33,28 @@ export default function PredictionPanel({ match, balls }) {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [submittedKey, setSubmittedKey] = useState(null);
 
   const nextOver = getNextPredictionOver(match, balls);
+
+  const predictionKey =
+    `${match.id}-${match.currentInnings}-${nextOver}`;
+
+  const alreadySubmitted =
+    submittedKey === predictionKey;
 
   async function handleSubmit(event) {
     event.preventDefault();
 
-    if (nextOver === null || loading) return;
+    if (
+      !isAuthenticated ||
+      !isFan ||
+      nextOver === null ||
+      loading ||
+      alreadySubmitted
+    ) {
+      return;
+    }
 
     setLoading(true);
     setError('');
@@ -37,6 +71,8 @@ export default function PredictionPanel({ match, balls }) {
         token
       );
 
+      setSubmittedKey(predictionKey);
+
       setMessage(
         `Prediction submitted for over ${nextOver + 1}.`
       );
@@ -48,44 +84,156 @@ export default function PredictionPanel({ match, balls }) {
   }
 
   return (
-    <section aria-label="Over predictions">
-      <h2>Predict the Next Over</h2>
+    <section
+      className="panel prediction-panel"
+      aria-label="Over predictions"
+    >
+      <h2 className="panel-title">
+        <Target size={20} aria-hidden="true" />
+        Predict the Next Over
+      </h2>
+
+      <p className="prediction-subtitle">
+        Predict the runs. Earn points. Climb the leaderboard.
+      </p>
 
       {!isAuthenticated ? (
-        <p>Login to submit predictions.</p>
+        <div className="prediction-state">
+          <LockKeyhole size={28} aria-hidden="true" />
+          <h3>Join the prediction challenge</h3>
+          <p>Sign in to submit your predictions.</p>
+        </div>
       ) : !isFan ? (
-        <p>Predictions are available to fans only.</p>
+        <div className="prediction-state">
+          <LockKeyhole size={28} aria-hidden="true" />
+          <p>Predictions are available to fans only.</p>
+        </div>
       ) : nextOver === null ? (
-        <p>No prediction window available.</p>
+        <div className="prediction-state">
+          <Clock3 size={28} aria-hidden="true" />
+          <h3>Prediction window closed</h3>
+          <p>Waiting for the next available over.</p>
+        </div>
       ) : (
-        <form onSubmit={handleSubmit}>
-          <p>Predict runs for over {nextOver + 1}</p>
+        <form
+          className="prediction-form"
+          onSubmit={handleSubmit}
+        >
+          <div className="prediction-over">
+            <div>
+              <span>UPCOMING OVER</span>
+              <h3>Over {nextOver + 1}</h3>
+            </div>
 
-          <fieldset disabled={loading}>
-            <legend>Select a runs bucket</legend>
+            <span className="status-badge">
+              {alreadySubmitted ? 'SUBMITTED' : 'OPEN'}
+            </span>
+          </div>
 
-            {PREDICTION_BUCKETS.map((option) => (
-              <label key={option}>
-                <input
-                  type="radio"
-                  name={`prediction-${match.id}`}
-                  value={option}
-                  checked={bucket === option}
-                  onChange={() => setBucket(option)}
-                />
-                {option}
-              </label>
-            ))}
+          <fieldset
+            className="prediction-fieldset"
+            disabled={loading || alreadySubmitted}
+          >
+            <legend>
+              How many runs will be scored?
+            </legend>
+
+            <div className="bucket-grid">
+              {PREDICTION_BUCKETS.map(option => (
+                <label
+                  key={option}
+                  className={`bucket-option ${
+                    bucket === option ? 'selected' : ''
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name={`prediction-${match.id}`}
+                    value={option}
+                    checked={bucket === option}
+                    onChange={() => setBucket(option)}
+                  />
+
+                  <strong>{option}</strong>
+                  <span>Runs</span>
+
+                  <small>
+                    {BUCKET_LABELS[option]}
+                  </small>
+                </label>
+              ))}
+            </div>
           </fieldset>
 
-          <button type="submit" disabled={loading}>
-            {loading ? 'Submitting...' : 'Submit Prediction'}
+          <button
+            type="submit"
+            className="btn-primary prediction-submit"
+            disabled={loading || alreadySubmitted}
+          >
+            {loading ? (
+              <LoaderCircle
+                size={18}
+                className="spinner"
+                aria-hidden="true"
+              />
+            ) : (
+              <CheckCircle2
+                size={18}
+                aria-hidden="true"
+              />
+            )}
+
+            {loading
+              ? 'Submitting...'
+              : alreadySubmitted
+                ? 'Prediction Submitted'
+                : 'Submit Prediction'}
           </button>
         </form>
       )}
 
-      {message && <p role="status">{message}</p>}
-      {error && <p role="alert">{error}</p>}
+      {message && (
+        <div className="prediction-success" role="status">
+          <CheckCircle2 size={18} aria-hidden="true" />
+          <span>{message}</span>
+        </div>
+      )}
+
+      {error && (
+        <div className="prediction-error" role="alert">
+          <AlertCircle size={18} aria-hidden="true" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <div className="prediction-rules">
+        <h3>
+          <Trophy size={15} aria-hidden="true" />
+          Scoring system
+        </h3>
+
+        <div className="points-grid">
+          <div>
+            <strong className="points-correct">+10</strong>
+            <span>Correct</span>
+          </div>
+
+          <div>
+            <strong className="points-adjacent">+3</strong>
+            <span>Adjacent</span>
+          </div>
+
+          <div>
+            <strong>0</strong>
+            <span>Incorrect</span>
+          </div>
+        </div>
+
+        <p>
+          One prediction per over. Predictions lock when
+          the over begins.
+        </p>
+      </div>
     </section>
   );
 }

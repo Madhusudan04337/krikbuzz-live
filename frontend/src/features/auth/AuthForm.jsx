@@ -1,4 +1,20 @@
 import { useState } from 'react';
+
+import {
+  Mail,
+  LockKeyhole,
+  UserRound,
+  Eye,
+  EyeOff,
+  LogIn,
+  UserPlus,
+  LoaderCircle,
+  AlertCircle,
+  Trophy,
+  MessagesSquare,
+  Sparkles,
+} from 'lucide-react';
+
 import { useAuth } from '../../hooks/useAuth';
 
 export default function AuthForm() {
@@ -8,6 +24,7 @@ export default function AuthForm() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -15,6 +32,8 @@ export default function AuthForm() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+
+    if (loading) return;
 
     setError('');
     setLoading(true);
@@ -32,80 +51,208 @@ export default function AuthForm() {
     }
   }
 
-  function toggleMode() {
-    setMode(isSignup ? 'login' : 'signup');
+  function changeMode(nextMode) {
+    setMode(nextMode);
     setError('');
     setPassword('');
+    setShowPassword(false);
   }
 
   return (
-    <section>
-      <h2>{isSignup ? 'Create Account' : 'Login'}</h2>
+    <section
+      className="auth-layout"
+      aria-label="Account authentication"
+    >
+      <div className="auth-intro">
+        <span className="auth-eyebrow">
+          THE FAN EXPERIENCE
+        </span>
 
-      <form onSubmit={handleSubmit}>
-        {isSignup && (
+        <h2>
+          Get closer to <span>the game.</span>
+        </h2>
+
+        <p>
+          Join the cricket community and experience
+          every delivery in real time.
+        </p>
+
+        <div className="auth-benefits">
           <div>
-            <label htmlFor="name">Name</label>
-            <input
-              id="name"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={100}
-              autoComplete="name"
-              required
-            />
+            <Trophy size={20} aria-hidden="true" />
+            <span>Predict overs and earn points</span>
           </div>
-        )}
 
-        <div>
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
-            maxLength={255}
-            required
-          />
+          <div>
+            <MessagesSquare size={20} aria-hidden="true" />
+            <span>Chat with cricket fans</span>
+          </div>
+
+          <div>
+            <Sparkles size={20} aria-hidden="true" />
+            <span>Explore AI-powered match insights</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="auth-form-container">
+        <div className="auth-tabs">
+          <button
+            type="button"
+            className={!isSignup ? 'active' : ''}
+            aria-pressed={!isSignup}
+            disabled={loading}
+            onClick={() => changeMode('login')}
+          >
+            Sign in
+          </button>
+
+          <button
+            type="button"
+            className={isSignup ? 'active' : ''}
+            aria-pressed={isSignup}
+            disabled={loading}
+            onClick={() => changeMode('signup')}
+          >
+            Create account
+          </button>
         </div>
 
-        <div>
-          <label htmlFor="password">Password</label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            minLength={isSignup ? 8 : undefined}
-            autoComplete={
-              isSignup ? 'new-password' : 'current-password'
-            }
-            required
-          />
-        </div>
+        <form
+          className="auth-form"
+          onSubmit={handleSubmit}
+        >
+          {isSignup && (
+            <div className="form-field">
+              <label htmlFor="name">Full name</label>
 
-        {error && <p role="alert">{error}</p>}
+              <div className="input-wrapper">
+                <UserRound
+                  size={18}
+                  className="input-icon"
+                  aria-hidden="true"
+                />
 
-        <button type="submit" disabled={loading}>
-          {loading
-            ? 'Please wait...'
-            : isSignup
-              ? 'Sign Up'
-              : 'Login'}
-        </button>
-      </form>
+                <input
+                  id="name"
+                  type="text"
+                  placeholder="Enter your name"
+                  value={name}
+                  onChange={e => setName(e.target.value)}
+                  maxLength={100}
+                  autoComplete="name"
+                  disabled={loading}
+                  required
+                />
+              </div>
+            </div>
+          )}
 
-      <button
-        type="button"
-        onClick={toggleMode}
-        disabled={loading}
-      >
-        {isSignup
-          ? 'Already have an account? Login'
-          : 'New user? Sign Up'}
-      </button>
+          <div className="form-field">
+            <label htmlFor="email">Email address</label>
+
+            <div className="input-wrapper">
+              <Mail
+                size={18}
+                className="input-icon"
+                aria-hidden="true"
+              />
+
+              <input
+                id="email"
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                autoComplete="email"
+                maxLength={255}
+                disabled={loading}
+                required
+              />
+            </div>
+          </div>
+
+          <div className="form-field">
+            <label htmlFor="password">Password</label>
+
+            <div className="input-wrapper password-wrapper">
+              <LockKeyhole
+                size={18}
+                className="input-icon"
+                aria-hidden="true"
+              />
+
+              <input
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                placeholder="Enter your password"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                minLength={isSignup ? 8 : undefined}
+                autoComplete={
+                  isSignup
+                    ? 'new-password'
+                    : 'current-password'
+                }
+                disabled={loading}
+                required
+              />
+
+              <button
+                type="button"
+                className="password-toggle"
+                aria-label={
+                  showPassword
+                    ? 'Hide password'
+                    : 'Show password'
+                }
+                onClick={() => setShowPassword(previous => !previous)}
+              >
+                {showPassword ? (
+                  <EyeOff size={18} aria-hidden="true" />
+                ) : (
+                  <Eye size={18} aria-hidden="true" />
+                )}
+              </button>
+            </div>
+
+            {isSignup && (
+              <small>Use at least 8 characters.</small>
+            )}
+          </div>
+
+          {error && (
+            <div className="auth-error" role="alert">
+              <AlertCircle size={18} aria-hidden="true" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            className="btn-primary auth-submit"
+            disabled={loading}
+          >
+            {loading ? (
+              <LoaderCircle
+                size={18}
+                className="spinner"
+                aria-hidden="true"
+              />
+            ) : isSignup ? (
+              <UserPlus size={18} aria-hidden="true" />
+            ) : (
+              <LogIn size={18} aria-hidden="true" />
+            )}
+
+            {loading
+              ? 'Please wait...'
+              : isSignup
+                ? 'Create account'
+                : 'Sign in'}
+          </button>
+        </form>
+      </div>
     </section>
   );
 }

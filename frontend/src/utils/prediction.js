@@ -4,7 +4,7 @@ export const PREDICTION_BUCKETS = [
   '11+',
 ];
 
-export function getNextPredictionOver(match, balls) {
+export function getNextPredictionOver(match, balls = []) {
   if (!match?.scoreboard || match.inningsCompleted) {
     return null;
   }
@@ -15,12 +15,17 @@ export function getNextPredictionOver(match, balls) {
 
   const latestBall = [...balls]
     .filter(
-      (ball) => ball.innings === match.currentInnings
+      ball => ball.innings === match.currentInnings
     )
     .sort((a, b) => b.seq - a.seq)[0];
 
+  const lastOverNumber =
+    match.lastOverNumber ??
+    latestBall?.over_number ??
+    null;
+
   const nextOver =
-    latestBall?.over_number === currentOver
+    lastOverNumber === currentOver
       ? currentOver + 1
       : currentOver;
 

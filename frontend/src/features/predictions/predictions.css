@@ -1,0 +1,262 @@
+.prediction-panel .panel-title {
+  margin-bottom: 5px;
+}
+
+.prediction-panel .panel-title svg {
+  color: var(--primary);
+}
+
+.prediction-subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+}
+
+.prediction-form {
+  display: grid;
+  gap: 18px;
+}
+
+.prediction-over {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.prediction-over div > span {
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+.prediction-over h3 {
+  font-size: 25px;
+  margin-top: 4px;
+}
+
+.prediction-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.prediction-fieldset legend {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.bucket-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.bucket-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 18px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  cursor: pointer;
+  text-align: center;
+  transition: background 150ms, border-color 150ms;
+}
+
+.bucket-option:hover {
+  border-color: var(--primary);
+}
+
+.bucket-option.selected {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.bucket-option:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.bucket-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.bucket-option strong {
+  font-size: 27px;
+  font-weight: 750;
+}
+
+.bucket-option.selected strong {
+  color: var(--primary);
+}
+
+.bucket-option > span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.bucket-option small {
+  font-size: 10px;
+}
+
+.prediction-fieldset:disabled .bucket-option {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.prediction-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 45px;
+}
+
+.prediction-submit .spinner {
+  color: currentColor;
+}
+
+/* Locked and guest states */
+
+.prediction-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 180px;
+  padding: 16px;
+  text-align: center;
+  background: var(--bg-input);
+  border-radius: var(--radius-md);
+}
+
+.prediction-state svg {
+  color: var(--text-secondary);
+}
+
+.prediction-state h3 {
+  font-size: 15px;
+}
+
+.prediction-state p {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Feedback */
+
+.prediction-success,
+.prediction-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  margin-top: 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+
+.prediction-success {
+  color: var(--success);
+  background: var(--primary-soft);
+}
+
+.prediction-error {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.prediction-success svg,
+.prediction-error svg {
+  flex-shrink: 0;
+}
+
+/* Scoring rules */
+
+.prediction-rules {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.prediction-rules h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.prediction-rules h3 svg {
+  color: var(--warning);
+}
+
+.points-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-block: 14px;
+}
+
+.points-grid > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.points-grid strong {
+  font-size: 23px;
+}
+
+.points-grid span {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.points-correct {
+  color: var(--success);
+}
+
+.points-adjacent {
+  color: var(--warning);
+}
+
+.prediction-rules p {
+  color: var(--text-secondary);
+  font-size: 11px;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .bucket-grid {
+    gap: 6px;
+  }
+
+  .bucket-option {
+    padding: 14px 5px;
+  }
+
+  .bucket-option strong {
+    font-size: 23px;
+  }
+
+  .bucket-option small {
+    font-size: 9px;
+  }
+}

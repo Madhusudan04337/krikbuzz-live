@@ -20,7 +20,8 @@ const {
 } = require("../controllers/leaderboard.controller");
 
 const {
-    createChat
+    createChat,
+    listChatMessages
 } = require("../controllers/chat.controller");
 
 const {
@@ -40,6 +41,16 @@ const router = express.Router();
 router.get("/", listMatches);
 
 router.get("/:id/balls", listBalls);
+
+router.get("/:id/chat", listChatMessages);
+
+router.post(
+    "/:id/chat",
+    authenticate,
+    authorize("fan"),
+    chatRateLimit,
+    createChat
+);
 
 router.post(
     "/:id/simulate",

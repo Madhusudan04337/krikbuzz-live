@@ -1,4 +1,13 @@
 import { useState } from 'react';
+
+import {
+  ShieldCheck,
+  Zap,
+  LoaderCircle,
+  CheckCircle2,
+  AlertCircle,
+} from 'lucide-react';
+
 import { useAuth } from '../../hooks/useAuth';
 import { matchApi } from '../../services/match.api';
 
@@ -12,7 +21,7 @@ export default function AdminPanel({ matchId }) {
   if (!isAdmin) return null;
 
   async function handleSimulate() {
-    if (loading) return;
+    if (loading || !isAdmin) return;
 
     setLoading(true);
     setMessage('');
@@ -35,21 +44,77 @@ export default function AdminPanel({ matchId }) {
   }
 
   return (
-    <section aria-label="Admin controls">
-      <h2>Admin Controls</h2>
+    <section
+      className="panel admin-panel"
+      aria-label="Admin controls"
+    >
+      <div className="admin-panel-content">
+        <div className="admin-heading">
+          <div className="admin-icon">
+            <ShieldCheck
+              size={22}
+              aria-hidden="true"
+            />
+          </div>
 
-      <p>Manually generate an additional delivery.</p>
+          <div>
+            <h2>Admin Controls</h2>
 
-      <button
-        type="button"
-        onClick={handleSimulate}
-        disabled={loading}
-      >
-        {loading ? 'Generating...' : 'Simulate Ball'}
-      </button>
+            <p>
+              Manually generate an additional delivery.
+            </p>
+          </div>
+        </div>
 
-      {message && <p role="status">{message}</p>}
-      {error && <p role="alert">{error}</p>}
+        <button
+          type="button"
+          className="btn-primary admin-action"
+          onClick={handleSimulate}
+          disabled={loading}
+        >
+          {loading ? (
+            <LoaderCircle
+              size={17}
+              className="spinner"
+              aria-hidden="true"
+            />
+          ) : (
+            <Zap size={17} aria-hidden="true" />
+          )}
+
+          {loading
+            ? 'Generating...'
+            : 'Simulate Ball'}
+        </button>
+      </div>
+
+      {message && (
+        <div
+          className="admin-success"
+          role="status"
+        >
+          <CheckCircle2
+            size={17}
+            aria-hidden="true"
+          />
+
+          {message}
+        </div>
+      )}
+
+      {error && (
+        <div
+          className="admin-error"
+          role="alert"
+        >
+          <AlertCircle
+            size={17}
+            aria-hidden="true"
+          />
+
+          {error}
+        </div>
+      )}
     </section>
   );
 }

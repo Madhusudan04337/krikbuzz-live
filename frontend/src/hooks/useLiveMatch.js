@@ -1,3 +1,5 @@
+import { chatApi } from '../services/chat.api';
+import { mergeChatMessages } from '../utils/chat';
 import { useEffect, useState } from 'react';
 import { matchApi } from '../services/match.api';
 import { createMatchSocket } from '../services/websocket';
@@ -28,6 +30,7 @@ export function useLiveMatch(initialMatch) {
         let reconnectTimer = null;
         let reconnectAttempts = 0;
         let lastSeq = initialSeq;
+        let leaderboardVersion = 0;
 
         const pendingCommentary = new Map();
         const controller = new AbortController();
@@ -137,15 +140,50 @@ export function useLiveMatch(initialMatch) {
         }
 
         async function refreshLeaderboard() {
+            const requestVersion = ++leaderboardVersion;
+
             try {
                 const data = await matchApi.getLeaderboard(matchId);
 
-                if (active) {
+                if (
+                    active &&
+                    requestVersion === leaderboardVersion
+                ) {
                     setLeaderboard(data.leaderboard);
                 }
+
             } catch (err) {
                 if (active) {
-                    console.warn('Leaderboard refresh failed:', err.message);
+                    console.warn(
+                        'Leaderboard refresh failed:',
+                        err.message
+                    );
+                }
+            }
+        }
+
+        async function refreshChatHistory() {
+            try {
+                const data = await chatApi.getMessages(
+                    matchId,
+                    controller.signal
+                );
+
+                if (!active) return;
+
+                setChatMessages(previous =>
+                    mergeChatMessages(
+                        previous,
+                        data.messages
+                    )
+                );
+
+            } catch (err) {
+                if (active && err.name !== 'AbortError') {
+                    console.warn(
+                        'Chat history refresh failed:',
+                        err.message
+                    );
                 }
             }
         }
@@ -166,8 +204,11 @@ export function useLiveMatch(initialMatch) {
                             reconnectAttempts = 0;
                             setConnectionStatus('connected');
                             setError('');
+
                             refreshCommentary();
                             refreshLeaderboard();
+                            refreshChatHistory();
+
                             break;
 
                         case 'ball':
@@ -179,19 +220,17 @@ export function useLiveMatch(initialMatch) {
                             break;
 
                         case 'leaderboard':
+                            leaderboardVersion += 1;
                             setLeaderboard(event.leaderboard);
                             break;
 
                         case 'chat':
-                            setChatMessages(previous => {
-                                const exists = previous.some(
-                                    message => message.id === event.message.id
-                                );
-
-                                if (exists) return previous;
-
-                                return [...previous, event.message].slice(-100);
-                            });
+                            setChatMessages(previous =>
+                                mergeChatMessages(
+                                    previous,
+                                    [event.message]
+                                )
+                            );
                             break;
 
                         default:

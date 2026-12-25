@@ -1,0 +1,174 @@
+.commentary-panel {
+  min-width: 0;
+}
+
+.commentary-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.commentary-header .panel-title {
+  margin-bottom: 4px;
+}
+
+.commentary-header .panel-title svg {
+  color: var(--primary);
+}
+
+.commentary-subtitle {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+/* Scrollable timeline */
+
+.commentary-timeline {
+  max-height: 520px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 8px;
+}
+
+.commentary-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.commentary-item:last-child {
+  border-bottom: 0;
+}
+
+.commentary-item .ball-badge {
+  margin-top: 3px;
+  width: 38px;
+  height: 38px;
+}
+
+.commentary-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.delivery-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.delivery-over {
+  font-size: 14px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.delivery-result {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.commentary-wicket .delivery-result {
+  color: #fca5a5;
+}
+
+.delivery-commentary {
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.delivery-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+/* AI commentary indicator */
+
+.ai-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 3px 8px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* Empty state */
+
+.commentary-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 220px;
+  text-align: center;
+}
+
+.commentary-empty svg {
+  color: var(--text-secondary);
+}
+
+.commentary-empty h3 {
+  font-size: 16px;
+}
+
+.commentary-empty p {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+  .commentary-timeline {
+    max-height: 440px;
+  }
+
+  .commentary-item {
+    gap: 10px;
+    padding-block: 14px;
+  }
+
+  .delivery-commentary {
+    font-size: 13px;
+  }
+
+  .commentary-item .ball-badge {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (max-width: 480px) {
+  .commentary-header .panel-title {
+    font-size: 15px;
+  }
+
+  .commentary-timeline {
+    padding-right: 4px;
+  }
+
+  .delivery-meta {
+    font-size: 10px;
+  }
+}

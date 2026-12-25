@@ -17,6 +17,22 @@ async function getMatches() {
         const runs = Number(match.runs);
         const legalBalls = Number(match.legal_balls);
 
+        const target = match.target == null
+            ? null
+            : Number(match.target);
+
+        const scoreboard = {
+            runs,
+            wickets: Number(match.wickets),
+            extras: Number(match.extras),
+            legalBalls,
+            overs: calculateOvers(legalBalls),
+            runRate: calculateRunRate(
+                runs,
+                legalBalls
+            )
+        };
+
         return {
             id: match.id,
             teamA: match.team_a,
@@ -27,17 +43,18 @@ async function getMatches() {
             bowlingTeam: match.bowling_team,
             lastSeq: Number(match.last_seq),
 
-            scoreboard: {
-                runs,
-                wickets: Number(match.wickets),
-                extras: Number(match.extras),
-                legalBalls,
-                overs: calculateOvers(legalBalls),
-                runRate: calculateRunRate(
-                    runs,
-                    legalBalls
-                )
-            }
+            target,
+
+            lastOverNumber: match.last_over_number == null
+                ? null
+                : Number(match.last_over_number),
+
+            inningsCompleted: isInningsComplete(
+                scoreboard,
+                target
+            ),
+
+            scoreboard
         };
     });
 }

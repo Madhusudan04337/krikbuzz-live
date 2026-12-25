@@ -1,13 +1,27 @@
+import {
+  Radio,
+  WifiOff,
+  LoaderCircle,
+  AlertCircle,
+  Clock3,
+} from 'lucide-react';
+
 import Scoreboard from '../features/scoreboard/Scoreboard';
 import BallFeed from '../features/commentary/BallFeed';
 import PredictionPanel from '../features/predictions/PredictionPanel';
 import Leaderboard from '../features/leaderboard/Leaderboard';
 import ChatPanel from '../features/chat/ChatPanel';
 import AskPanel from '../features/ask/AskPanel';
-import { useLiveMatch } from '../hooks/useLiveMatch';
 import AdminPanel from '../features/admin/AdminPanel';
 
+import { useLiveMatch } from '../hooks/useLiveMatch';
+import { useAuth } from '../hooks/useAuth';
+
+import '../styles/dashboard.css';
+
 export default function MatchCentre({ match }) {
+  const { user } = useAuth();
+
   const {
     match: liveMatch,
     balls,
@@ -18,51 +32,184 @@ export default function MatchCentre({ match }) {
     chatMessages,
   } = useLiveMatch(match);
 
+  const isConnected =
+    connectionStatus === 'connected';
+
+  const sessionKey = user?.id ?? 'guest';
+
   return (
-    <section>
-      <p role="status">
-        Connection: {connectionStatus.toUpperCase()}
-      </p>
+    <section
+      className="match-centre"
+      aria-label="Live match centre"
+    >
+      {/* Dashboard heading */}
 
-      <Scoreboard match={liveMatch} />
-      <AdminPanel matchId={liveMatch.id} />
+      <div className="dashboard-heading">
+        <div>
+          <h2>Match Centre</h2>
 
-      <PredictionPanel
+          <p>
+            Live scores, commentary and fan engagement
+          </p>
+        </div>
+
+        <div
+          className={`dashboard-connection ${
+            isConnected ? 'connected' : 'disconnected'
+          }`}
+          role="status"
+        >
+          {isConnected ? (
+            <Radio size={16} aria-hidden="true" />
+          ) : (
+            <LoaderCircle
+              size={16}
+              className="spinner"
+              aria-hidden="true"
+            />
+          )}
+
+          {isConnected
+            ? 'Live connection'
+            : connectionStatus === 'reconnecting'
+              ? 'Reconnecting'
+              : 'Connecting'}
+        </div>
+      </div>
+
+      {/* Reconnection notice */}
+
+      {connectionStatus === 'reconnecting' && (
+        <div
+          className="dashboard-notice warning"
+          role="status"
+        >
+          <WifiOff size={18} aria-hidden="true" />
+
+          <div>
+            <strong>Connection interrupted</strong>
+
+            <p>
+              Reconnecting automatically to recover
+              missed deliveries.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Full-width scoreboard */}
+
+      <Scoreboard
         match={liveMatch}
         balls={balls}
       />
 
-      <hr />
-
-      <Leaderboard leaderboard={leaderboard} />
-
-      <hr />
-
-      <ChatPanel
-        matchId={liveMatch.id}
-        messages={chatMessages}
-        connectionStatus={connectionStatus}
-      />
-
-      <hr />
-
-      <AskPanel matchId={liveMatch.id} />
+      {/* Innings transition */}
 
       {liveMatch.inningsCompleted && (
-        <p>Innings completed. Waiting for the next innings.</p>
+        <div
+          className="dashboard-notice info"
+          role="status"
+        >
+          <Clock3 size={18} aria-hidden="true" />
+
+          <div>
+            <strong>Innings completed</strong>
+
+            <p>Waiting for the next innings.</p>
+          </div>
+        </div>
       )}
 
-      {connectionStatus === 'reconnecting' && (
-        <p>Connection lost. Attempting to reconnect...</p>
-      )}
+      {/* Admin controls */}
 
-      <hr />
+      <AdminPanel
+        key={`admin-${sessionKey}`}
+        matchId={liveMatch.id}
+      />
 
-      {loading && <p>Loading commentary...</p>}
+      {/* Main dashboard */}
 
-      {error && <p role="alert">{error}</p>}
+      <div className="dashboard-grid">
+        <div className="dashboard-primary">
 
-      {!loading && <BallFeed balls={balls} />}
+          {/* Ball-by-ball commentary */}
+
+          {loading ? (
+            <div
+              className="panel dashboard-loading"
+              role="status"
+            >
+              <LoaderCircle
+                size={30}
+                className="spinner"
+                aria-hidden="true"
+              />
+
+              <h3>Loading commentary</h3>
+
+              <p>Retrieving recent deliveries...</p>
+            </div>
+          ) : (
+            <>
+              {error && (
+                <div
+                  className="dashboard-notice danger"
+                  role="alert"
+                >
+                  <AlertCircle
+                    size={18}
+                    aria-hidden="true"
+                  />
+
+                  <div>
+                    <strong>
+                      Unable to load complete match history
+                    </strong>
+
+                    <p>{error}</p>
+                  </div>
+                </div>
+              )}
+
+              <BallFeed balls={balls} />
+            </>
+          )}
+
+          {/* AI assistant */}
+
+          <AskPanel
+            key={`ask-${sessionKey}`}
+            matchId={liveMatch.id}
+          />
+        </div>
+
+        <div className="dashboard-secondary">
+
+          {/* Predictions */}
+
+          <PredictionPanel
+            key={`prediction-${sessionKey}`}
+            match={liveMatch}
+            balls={balls}
+          />
+
+          {/* Leaderboard */}
+
+          <Leaderboard
+            leaderboard={leaderboard}
+          />
+
+          {/* Live fan chat */}
+
+          <ChatPanel
+            key={`chat-${sessionKey}`}
+            matchId={liveMatch.id}
+            messages={chatMessages}
+            connectionStatus={connectionStatus}
+          />
+        </div>
+      </div>
     </section>
   );
 }

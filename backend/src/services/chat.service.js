@@ -1,5 +1,6 @@
 const {
-    createChatMessage
+    createChatMessage,
+    findRecentChatMessages
 } = require("../repositories/chat.repository");
 
 const {
@@ -85,7 +86,30 @@ async function sendChatMessage(matchId, user, text) {
     return chatMessage;
 }
 
+async function getChatHistory(matchId) {
+    const match = await findMatchById(matchId);
+
+    if (!match) {
+        throw new ChatError("Match not found", 404);
+    }
+
+    const messages = await findRecentChatMessages(
+        matchId,
+        100
+    );
+
+    return messages.map(message => ({
+        id: message.id,
+        matchId: message.match_id,
+        userId: message.user_id,
+        name: message.name,
+        text: message.text,
+        createdAt: message.created_at
+    }));
+}
+
 module.exports = {
     sendChatMessage,
+    getChatHistory,
     ChatError
 };

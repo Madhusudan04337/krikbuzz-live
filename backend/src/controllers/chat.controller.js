@@ -1,5 +1,6 @@
 const {
     sendChatMessage,
+    getChatHistory,
     ChatError
 } = require("../services/chat.service");
 
@@ -42,6 +43,35 @@ async function createChat(req, res) {
     }
 }
 
+async function listChatMessages(req, res) {
+    try {
+        const messages = await getChatHistory(
+            req.params.id
+        );
+
+        return res.status(200).json({
+            messages
+        });
+
+    } catch (error) {
+        if (error instanceof ChatError) {
+            return res.status(error.statusCode).json({
+                error: error.message
+            });
+        }
+
+        console.error(
+            "Chat history error:",
+            error.message
+        );
+
+        return res.status(500).json({
+            error: "Internal server error"
+        });
+    }
+}
+
 module.exports = {
-    createChat
+    createChat,
+    listChatMessages
 };

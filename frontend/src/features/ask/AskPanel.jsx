@@ -1,6 +1,21 @@
 import { useState } from 'react';
+
+import {
+  Sparkles,
+  Send,
+  Database,
+  ShieldCheck,
+  LockKeyhole,
+  LoaderCircle,
+  AlertCircle,
+  MessageCircle,
+  Bot,
+} from 'lucide-react';
+
 import { useAuth } from '../../hooks/useAuth';
 import { askApi } from '../../services/ask.api';
+
+import './ask.css';
 
 const SAMPLE_QUESTIONS = [
   'What is the current score?',
@@ -25,7 +40,7 @@ export default function AskPanel({ matchId }) {
 
     const value = question.trim();
 
-    if (!value || loading) return;
+    if (!value || loading || !isAuthenticated) return;
 
     setLoading(true);
     setError('');
@@ -48,79 +63,186 @@ export default function AskPanel({ matchId }) {
   }
 
   return (
-    <section aria-label="Ask the Match">
-      <h2>Ask the Match</h2>
+    <section
+      className="panel ask-panel"
+      aria-label="Ask the Match"
+    >
+      <div className="ask-header">
+        <div className="ask-icon">
+          <Sparkles size={24} aria-hidden="true" />
+        </div>
 
-      <p>
-        Ask questions about the ongoing cricket match.
+        <div>
+          <h2>Ask the Match</h2>
+          <p>AI-powered cricket insights</p>
+        </div>
+      </div>
+
+      <p className="ask-description">
+        Get answers about the live score, wickets,
+        overs and match statistics.
       </p>
 
       {!isAuthenticated ? (
-        <p>Login to ask questions.</p>
+        <div className="ask-locked">
+          <LockKeyhole size={28} aria-hidden="true" />
+
+          <h3>Unlock match insights</h3>
+
+          <p>
+            Sign in to ask questions about the match.
+          </p>
+        </div>
       ) : (
         <>
-          <div>
-            <h3>Suggested Questions</h3>
+          <div className="ask-suggestions">
+            <h3>Suggested questions</h3>
 
-            {SAMPLE_QUESTIONS.map(item => (
-              <button
-                key={item}
-                type="button"
-                disabled={loading}
-                onClick={() => setQuestion(item)}
-              >
-                {item}
-              </button>
-            ))}
+            <div className="suggestion-list">
+              {SAMPLE_QUESTIONS.map(item => (
+                <button
+                  key={item}
+                  type="button"
+                  className={`suggestion-button ${
+                    question === item ? 'selected' : ''
+                  }`}
+                  disabled={loading}
+                  onClick={() => setQuestion(item)}
+                >
+                  <MessageCircle
+                    size={13}
+                    aria-hidden="true"
+                  />
+
+                  {item}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <form onSubmit={handleSubmit}>
+          <form
+            className="ask-form"
+            onSubmit={handleSubmit}
+          >
             <label htmlFor={`ask-${matchId}`}>
               Your question
             </label>
 
-            <input
-              id={`ask-${matchId}`}
-              type="text"
-              value={question}
-              onChange={event =>
-                setQuestion(event.target.value)
-              }
-              placeholder="Ask about the match..."
-              maxLength={500}
-              disabled={loading}
-              required
-            />
+            <div className="ask-composer">
+              <input
+                id={`ask-${matchId}`}
+                type="text"
+                value={question}
+                onChange={event =>
+                  setQuestion(event.target.value)
+                }
+                placeholder="Ask about the match..."
+                maxLength={500}
+                disabled={loading}
+                autoComplete="off"
+                required
+              />
 
-            <button
-              type="submit"
-              disabled={loading || !question.trim()}
-            >
-              {loading ? 'Thinking...' : 'Ask'}
-            </button>
+              <button
+                type="submit"
+                className="btn-primary ask-submit"
+                aria-label={
+                  loading
+                    ? 'Analyzing question'
+                    : 'Ask question'
+                }
+                disabled={
+                  loading || !question.trim()
+                }
+              >
+                {loading ? (
+                  <LoaderCircle
+                    size={20}
+                    className="spinner"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Send
+                    size={20}
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+            </div>
+
+            <div className="ask-character-count">
+              {question.length}/500
+            </div>
           </form>
 
           {loading && (
-            <p role="status">
-              Analyzing match information...
-            </p>
-          )}
+            <div className="ask-loading" role="status">
+              <LoaderCircle
+                size={22}
+                className="spinner"
+                aria-hidden="true"
+              />
 
-          {answer && (
-            <div role="status">
-              <strong>{askedQuestion}</strong>
-              <p>{answer}</p>
+              <div>
+                <strong>Analyzing your question</strong>
+
+                <p>Retrieving relevant match information...</p>
+              </div>
             </div>
           )}
 
-          {error && <p role="alert">{error}</p>}
+          {answer && (
+            <div className="ask-response" role="status">
+              <div className="asked-question">
+                <span>YOUR QUESTION</span>
+                <p>{askedQuestion}</p>
+              </div>
 
-          <small>
-            Maximum 3 questions per minute.
-            Answers are based on stored match data.
-          </small>
+              <div className="assistant-heading">
+                <Bot size={20} aria-hidden="true" />
+                <strong>Match Assistant</strong>
+              </div>
+
+              <p className="assistant-answer">
+                {answer}
+              </p>
+
+              <div className="answer-source">
+                <Database
+                  size={13}
+                  aria-hidden="true"
+                />
+
+                Uses stored match data
+              </div>
+            </div>
+          )}
+
+          {error && (
+            <div className="ask-error" role="alert">
+              <AlertCircle
+                size={18}
+                aria-hidden="true"
+              />
+
+              <span>{error}</span>
+            </div>
+          )}
         </>
       )}
+
+      <div className="ask-footer">
+        <span>
+          <ShieldCheck
+            size={15}
+            aria-hidden="true"
+          />
+
+          Grounded match insights
+        </span>
+
+        <small>3 questions / min</small>
+      </div>
     </section>
   );
 }

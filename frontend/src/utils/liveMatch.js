@@ -63,6 +63,7 @@ export function updateMatchFromBall(match, ball) {
     bowlingTeam,
     scoreboard: ball.scoreboard,
     target: ball.target,
+    lastOverNumber: ball.over_number,
     inningsCompleted: ball.inningsCompleted,
   };
 }

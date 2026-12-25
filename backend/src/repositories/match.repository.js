@@ -26,7 +26,24 @@ async function findAllMatches() {
 
             COALESCE(
                 SUM(b.extra_runs), 0
-            ) AS extras
+            ) AS extras,
+
+            MAX(b.over_number) AS last_over_number,
+
+            CASE
+                WHEN i.innings_number % 2 = 0
+                THEN (
+                    SELECT COALESCE(
+                        SUM(pb.batter_runs + pb.extra_runs), 0
+                    ) + 1
+                    FROM innings pi
+                    LEFT JOIN balls pb
+                        ON pb.innings_id = pi.id
+                    WHERE pi.match_id = m.id
+                    AND pi.innings_number = i.innings_number - 1
+                )
+                ELSE NULL
+            END AS target
 
         FROM matches m
 
