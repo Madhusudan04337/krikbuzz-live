@@ -18,6 +18,10 @@ const BATCH_SIZE = Number(
     process.env.AI_COMMENTARY_BATCH_SIZE || 3
 );
 
+const AI_COMMENTARY_ENABLED =
+    process.env.AI_COMMENTARY_ENABLED !== "false";
+
+
 const BATCH_WAIT_MS = Number(
     process.env.AI_COMMENTARY_BATCH_WAIT_MS || 9000
 );
@@ -127,7 +131,13 @@ function flushBatch(matchId) {
     return true;
 }
 
+
 function enqueueCommentary(matchId, event) {
+
+    if (!AI_COMMENTARY_ENABLED) {
+        return false;
+    }
+
     let batch = batches.get(matchId);
 
     if (!batch) {
