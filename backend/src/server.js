@@ -8,6 +8,10 @@ const path = require("path");
 const fs = require("fs");
 
 const pool = require("./config/db");
+const {
+    acquireInstanceLock,
+    releaseInstanceLock
+} = require("./config/instanceLock");
 const authRoutes = require("./routes/auth.routes");
 const matchRoutes = require("./routes/match.routes");
 
@@ -151,6 +155,8 @@ async function shutdown(signal) {
 
         await stopCommentaryProcessor();
 
+        await releaseInstanceLock();
+
         await pool.end();
 
         console.log("PostgreSQL connection pool closed");
@@ -182,6 +188,8 @@ async function startServer() {
 
         console.log("PostgreSQL connected successfully");
 
+        await acquireInstanceLock();
+
         wss = initializeWebSocket(server);
 
         server.on("error", (error) => {
@@ -198,9 +206,12 @@ async function startServer() {
     } catch (error) {
         console.error("Server startup failed:", error.message);
 
-        await pool.end();
-
-        process.exit(1);
+        try {
+            await releaseInstanceLock();
+        } finally {
+            await pool.end();
+            process.exit(1);
+        }
     }
 }
 

@@ -634,3 +634,52 @@ feat: containerize application and validate production runtime
 5. Resolve production AI capacity.
 6. Implement approved Hybrid Premium dashboard redesign.
 7. Complete documentation and assignment submission.
+
+## December 26, 2026 - Single-Instance Protection
+
+### Completed
+
+- Implemented PostgreSQL advisory lock protection.
+- Integrated lock acquisition into application startup.
+- Integrated lock release into graceful shutdown.
+- Built and validated Docker image krikbuzz-live:1.0.1.
+- Verified duplicate instance rejection with exit code 1.
+- Verified graceful shutdown with exit code 0.
+- Verified lock reacquisition after restart.
+
+### Validation Results
+
+- Backend unit tests: 91/91 passed.
+- WebSocket clients: 50/50 completed.
+- WebSocket deliveries: 250/250.
+- Average delivery latency: 11.33 ms.
+- Maximum delivery latency: 27 ms.
+- Reconnection: passed.
+- Missing deliveries: none observed.
+- Duplicate deliveries: none observed.
+- Sequence ordering: passed.
+- Restart sequence continuity: 13202 to 13203.
+- Health endpoint: passed.
+
+### AI Validation
+
+- Gemini connectivity: passed after daily quota reset.
+- Batch commentary: 3/3 passed in one logical request.
+- Ask intent classification: 6/6 passed.
+- Temporary RPM exhaustion recovered after cooldown.
+
+### Known Limitations
+
+- Load testing was performed locally, not publicly.
+- Unexpected advisory lock connection loss remains
+  untested.
+- Automatic AI commentary remains disabled while
+  daily quota optimization is pending.
+- Gemini free-tier daily quota cannot sustain continuous
+  fresh commentary with the current batch configuration.
+- Public deployment and final integration tests are pending.
+
+### Restore Point
+
+Single-instance protection and production restart
+recovery validated.

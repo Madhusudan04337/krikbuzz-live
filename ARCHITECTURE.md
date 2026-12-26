@@ -598,3 +598,29 @@ continues from the last committed match state.
 
 WebSocket clients reconnect using their last received
 sequence number to recover missed deliveries.
+
+## Single-Instance Protection
+
+The application uses a PostgreSQL session-level advisory
+lock to prevent multiple application instances from
+running independent simulators against the same database.
+
+- A dedicated PostgreSQL connection holds the advisory lock.
+- The lock is acquired before the WebSocket server and
+  simulator start.
+- Duplicate protected instances fail during startup.
+- Losing the lock connection terminates the application.
+- Graceful shutdown releases the lock before closing
+  the PostgreSQL connection pool.
+- Restarting the application resumes the persisted
+  match sequence.
+
+### Trade-offs
+
+- One database pool connection is reserved for the lock.
+- A session-compatible PostgreSQL connection is required.
+- All application instances must implement the same lock.
+- This architecture intentionally supports one active
+  application instance.
+- Horizontal scaling would require simulator leader
+  election and distributed WebSocket event broadcasting.
