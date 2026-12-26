@@ -1,7 +1,7 @@
 const WebSocket = require("ws");
 
-const BASE_URL = "http://127.0.0.1:5000";
-const WS_URL = "ws://127.0.0.1:5000/ws";
+const BASE_URL = process.env.BASE_URL || "http://127.0.0.1:5000";
+const WS_URL = process.env.WS_URL || `${BASE_URL.replace(/^http/, "ws")}/ws`;
 
 let lastSeq = 0;
 let received = 0;

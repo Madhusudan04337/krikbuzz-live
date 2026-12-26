@@ -556,3 +556,45 @@ The model neither writes SQL nor supplies final numerical statistics. Unsupporte
 | Earlier WebSocket load test | 50 clients, 250/250 deliveries |
 
 The measured delivery intervals are slightly above three seconds; a strict three-second production guarantee has not been established. AI coverage in the sample does not guarantee continuous AI coverage. M1–M6 core features are implemented and locally tested. M7 frontend, production deployment, public-link acceptance and production performance verification remain pending.
+## Production Container Architecture
+
+The application uses a multi-stage Docker build.
+
+- Build stage compiles the React frontend using Vite.
+- Production stage installs backend production dependencies.
+- Express serves the compiled frontend and REST APIs.
+- WebSocket connections use the same application server.
+- The container runs as a non-root user.
+- PostgreSQL provides persistent application state.
+- Docker health checks use GET /api/health.
+- SIGTERM triggers graceful application shutdown.
+
+### Single-Instance Deployment Constraint
+
+The simulator and WebSocket hub currently operate within
+a single application process.
+
+Running multiple application instances against the same
+database can produce separate delivery broadcasts and
+cause sequence gaps for connected WebSocket clients.
+
+The current deployment must therefore use one continuously
+running application instance.
+
+Future horizontal scaling requires:
+
+- Distributed simulator ownership or leader election.
+- Shared event broadcasting through Redis Pub/Sub.
+- Distributed rate limiting.
+- Reliable event ordering and replay coordination.
+
+### Restart Recovery
+
+Match state, innings, deliveries and sequence numbers
+are persisted in PostgreSQL.
+
+After a graceful shutdown and restart, the simulator
+continues from the last committed match state.
+
+WebSocket clients reconnect using their last received
+sequence number to recover missed deliveries.
