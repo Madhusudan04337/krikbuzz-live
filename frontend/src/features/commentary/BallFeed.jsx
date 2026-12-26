@@ -1,17 +1,10 @@
-import {
-  Activity,
-  Sparkles,
-  Clock3,
-  Radio,
-} from 'lucide-react';
+import { Activity, Sparkles, Clock3, Radio } from "lucide-react";
 
-import BallBadge from '../../components/BallBadge';
-import './commentary.css';
+import BallBadge from "../../components/BallBadge";
+import "./commentary.css";
 
 export default function BallFeed({ balls = [] }) {
-  const recentBalls = [...balls]
-    .sort((a, b) => b.seq - a.seq)
-    .slice(0, 20);
+  const recentBalls = [...balls].sort((a, b) => b.seq - a.seq).slice(0, 20);
 
   return (
     <section
@@ -42,9 +35,7 @@ export default function BallFeed({ balls = [] }) {
 
           <h3>Waiting for deliveries</h3>
 
-          <p>
-            Ball-by-ball updates will appear here.
-          </p>
+          <p>Ball-by-ball updates will appear here.</p>
         </div>
       ) : (
         <div
@@ -53,20 +44,16 @@ export default function BallFeed({ balls = [] }) {
           aria-label="Recent deliveries"
           tabIndex={0}
         >
-          {recentBalls.map(ball => {
-            const isAI =
-              ball.commentary_source === 'ai';
+          {recentBalls.map((ball) => {
+            const isAI = ball.commentary_source === "ai";
 
-            const totalRuns =
-              ball.batter_runs + ball.extra_runs;
+            const totalRuns = ball.batter_runs + ball.extra_runs;
 
             return (
               <article
                 key={ball.seq}
                 className={`commentary-item ${
-                  ball.is_wicket
-                    ? 'commentary-wicket'
-                    : ''
+                  ball.is_wicket ? "commentary-wicket" : ""
                 }`}
               >
                 <BallBadge ball={ball} />
@@ -74,51 +61,36 @@ export default function BallFeed({ balls = [] }) {
                 <div className="commentary-content">
                   <div className="delivery-heading">
                     <span className="delivery-over">
-                      {ball.over_number + 1}.
-                      {ball.ball_number}
+                      Over {ball.over_number + 1} · Ball {ball.ball_number}
                     </span>
 
                     <span className="delivery-result">
                       {ball.is_wicket
-                        ? 'WICKET'
-                        : `${totalRuns} ${
-                            totalRuns === 1
-                              ? 'run'
-                              : 'runs'
-                          }`}
+                        ? "WICKET"
+                        : `${totalRuns} ${totalRuns === 1 ? "run" : "runs"}`}
                     </span>
 
                     {isAI && (
                       <span className="ai-indicator">
-                        <Sparkles
-                          size={12}
-                          aria-hidden="true"
-                        />
+                        <Sparkles size={12} aria-hidden="true" />
                         AI
                       </span>
                     )}
                   </div>
 
                   <p className="delivery-commentary">
-                    {ball.commentary ||
-                      'Commentary unavailable'}
+                    {ball.commentary || "Commentary unavailable"}
                   </p>
 
                   <div className="delivery-meta">
                     <span>{ball.battingTeam}</span>
 
-                    <span>
-                      Innings {
-                        ball.innings % 2 === 0 ? 2 : 1
-                      }
-                    </span>
+                    <span>Innings {ball.innings % 2 === 0 ? 2 : 1}</span>
 
                     <span>#{ball.seq}</span>
 
                     <span>
-                      {isAI
-                        ? 'AI commentary'
-                        : 'Standard commentary'}
+                      {isAI ? "AI commentary" : "Standard commentary"}
                     </span>
                   </div>
                 </div>

@@ -69,14 +69,6 @@ router.post(
 router.get("/:id/leaderboard", listLeaderboard);
 
 router.post(
-    "/:id/chat",
-    authenticate,
-    authorize("fan"),
-    chatRateLimit,
-    createChat
-);
-
-router.post(
     "/:id/ask",
     authenticate,
     askRateLimit,
