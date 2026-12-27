@@ -781,3 +781,59 @@ Confirm the frontend builds and verify the live feed continues during replay.
 - Demo identities use normal signup rate limiting; records persist and
   the session cannot be recovered after logout. No shared password.
 - Next: apply and verify the focused polish, then investigate public latency.
+
+
+## December 27, 2026 — Premium sports editorial frontend redesign
+
+### Current phase
+- Complete frontend presentation redesign for the Krikbuzz Live match centre.
+
+### Completed tasks
+- Applied the deep stadium green, off-white, white, charcoal, muted-gold and
+  accessible-red visual system.
+- Redesigned the compact application header and authentication strip.
+- Redesigned the scoreboard, innings progress, chase information and recent
+  delivery presentation.
+- Redesigned the Innings Explorer, ball-by-ball feed, predictions,
+  leaderboard, fan chat and Ask the Match surfaces.
+- Added clear live/simulated identity and distinct wicket, boundary, dot-ball
+  and AI-commentary visual cues.
+- Preserved existing React component structure and all API/WebSocket logic.
+- Checked desktop and mobile layouts in headless Chrome with live local data.
+
+### Modified presentation files
+- `frontend/src/App.jsx`
+- `frontend/src/pages/MatchCentre.jsx`
+- `frontend/src/index.css`
+- `frontend/src/styles/dashboard.css`
+- `frontend/src/features/scoreboard/Scoreboard.jsx`
+- `frontend/src/features/scoreboard/scoreboard.css`
+- `frontend/src/features/commentary/BallFeed.jsx`
+- `frontend/src/features/commentary/commentary.css`
+- `frontend/src/features/replay/replay.css`
+- `frontend/src/features/predictions/PredictionPanel.jsx`
+- `frontend/src/features/predictions/predictions.css`
+- `frontend/src/features/leaderboard/Leaderboard.jsx`
+- `frontend/src/features/leaderboard/leaderboard.css`
+- `frontend/src/features/chat/chat.css`
+- `frontend/src/features/ask/ask.css`
+
+### Validation
+- Frontend production build: passed.
+- Frontend ESLint: passed.
+- Frontend utility tests: 8/8 passed.
+- Desktop 1440px browser capture: populated match-centre layout verified.
+- Mobile 390px browser capture: responsive layout verified.
+- No API endpoints, authentication logic, scoring logic, database schemas,
+  WebSocket logic or environment configuration were modified.
+
+### Known bugs or remaining issues
+- Public AI quota, public WebSocket latency and public CORS behavior require
+  separate runtime verification.
+- Authenticated/replay/leaderboard states require browser account-specific
+  verification beyond the guest and live-match screenshots.
+- Full automated accessibility auditing remains pending.
+
+### Next action
+- Perform account-specific browser verification for sign-in, predictions,
+  chat and Ask the Match.

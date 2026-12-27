@@ -80,9 +80,9 @@ export default function Scoreboard({ match, balls = [] }) {
     >
       <div className="scoreboard-header">
         <div className="scoreboard-status">
-          <span className="status-badge">
+          <span className={`status-badge scoreboard-live ${status === 'live' ? 'is-live' : ''}`}>
             <Radio size={14} aria-hidden="true" />
-            {status.toUpperCase()}
+            Live · simulated
           </span>
 
           <span className="match-format">T20</span>
@@ -105,7 +105,7 @@ export default function Scoreboard({ match, balls = [] }) {
 
       <div className="scoreboard-teams">
         <div className="batting-team">
-          <span className="team-label">BATTING</span>
+          <span className="team-label">Batting</span>
 
           <div className="team-name">
             <span className="team-flag" aria-hidden="true">
@@ -128,7 +128,7 @@ export default function Scoreboard({ match, balls = [] }) {
         <div className="versus-label">VS</div>
 
         <div className="bowling-team">
-          <span className="team-label">BOWLING</span>
+          <span className="team-label">Bowling</span>
 
           <div className="team-name">
             <span className="team-flag" aria-hidden="true">

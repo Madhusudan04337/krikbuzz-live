@@ -47,10 +47,11 @@ export default function MatchCentre({ match }) {
 
       <div className="dashboard-heading">
         <div>
-          <h2>Match Centre</h2>
+          <span className="dashboard-kicker">LIVE COVERAGE</span>
+          <h2>Match centre</h2>
 
           <p>
-            Live scores, commentary and fan engagement
+            The score, the story and the fans around it.
           </p>
         </div>
 

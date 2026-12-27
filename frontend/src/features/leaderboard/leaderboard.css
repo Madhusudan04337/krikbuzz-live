@@ -3,7 +3,7 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
 .leaderboard-header .panel-title {
@@ -17,24 +17,20 @@
 .leaderboard-count {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
+  gap: 5px;
   color: var(--text-secondary);
+  font-size: 10px;
 }
 
 .leaderboard-subtitle {
-  margin-top: 6px;
-  margin-bottom: 18px;
+  margin-block: 5px 12px;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 10px;
 }
-
-/* Ranked players */
 
 .leaderboard-list {
   display: grid;
-  gap: 8px;
-  max-height: 380px;
+  max-height: 310px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -42,51 +38,48 @@
 .leaderboard-player {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 10px;
-  background: var(--bg-input);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  gap: 9px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+.leaderboard-player:last-child {
+  border-bottom: 0;
 }
 
 .leaderboard-player.current-player {
   background: var(--primary-soft);
-  border-color: rgba(52, 211, 153, 0.35);
+  border-left: 3px solid var(--primary);
+  padding-inline: 7px 2px;
 }
 
 .player-rank {
   display: grid;
-  place-items: center;
-  width: 28px;
+  width: 23px;
   flex-shrink: 0;
+  place-items: center;
   color: var(--text-secondary);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 750;
 }
 
-.rank-1 {
-  color: #fbbf24;
-}
-
-.rank-2 {
-  color: #cbd5e1;
-}
-
+.rank-1,
+.rank-2,
 .rank-3 {
-  color: #d97706;
+  color: var(--warning);
 }
 
 .player-avatar {
   display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
+  place-items: center;
+  color: var(--primary);
   background: var(--bg-elevated);
   border-radius: 50%;
-  color: var(--text-primary);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 10px;
+  font-weight: 750;
 }
 
 .player-details {
@@ -98,30 +91,30 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 6px;
 }
 
 .player-name strong {
-  font-size: 14px;
   overflow-wrap: anywhere;
+  font-size: 12px;
 }
 
 .you-label {
   padding: 2px 5px;
-  background: var(--primary-soft);
   color: var(--primary);
-  border-radius: 4px;
-  font-size: 9px;
+  background: var(--primary-soft);
+  border-radius: 3px;
+  font-size: 8px;
   font-weight: 750;
 }
 
 .player-stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 3px 8px;
-  margin-top: 4px;
+  gap: 2px 7px;
+  margin-top: 3px;
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 9px;
 }
 
 .correct-stat {
@@ -130,33 +123,31 @@
 
 .player-points {
   display: flex;
+  flex-shrink: 0;
   flex-direction: column;
   align-items: flex-end;
-  flex-shrink: 0;
 }
 
 .player-points strong {
   color: var(--primary);
-  font-size: 23px;
-  font-weight: 750;
+  font-size: 19px;
+  font-weight: 780;
   font-variant-numeric: tabular-nums;
 }
 
 .player-points span {
   color: var(--text-secondary);
-  font-size: 9px;
-  letter-spacing: 1px;
+  font-size: 8px;
+  letter-spacing: 0.8px;
 }
-
-/* Empty state */
 
 .leaderboard-empty {
   display: flex;
+  min-height: 145px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-height: 180px;
+  gap: 7px;
   text-align: center;
 }
 
@@ -165,34 +156,34 @@
 }
 
 .leaderboard-empty h3 {
-  font-size: 15px;
+  font-size: 13px;
 }
 
 .leaderboard-empty p {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 10px;
 }
 
 @media (max-width: 480px) {
   .leaderboard-player {
-    gap: 8px;
-    padding: 10px 8px;
+    gap: 7px;
+    padding-block: 9px;
   }
 
   .player-avatar {
-    width: 32px;
-    height: 32px;
+    width: 29px;
+    height: 29px;
   }
 
   .player-rank {
-    width: 23px;
+    width: 20px;
   }
 
   .player-points strong {
-    font-size: 20px;
+    font-size: 17px;
   }
 
   .player-name strong {
-    font-size: 12px;
+    font-size: 11px;
   }
 }

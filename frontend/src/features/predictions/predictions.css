@@ -1,5 +1,5 @@
 .prediction-panel .panel-title {
-  margin-bottom: 5px;
+  margin-bottom: 4px;
 }
 
 .prediction-panel .panel-title svg {
@@ -7,56 +7,55 @@
 }
 
 .prediction-subtitle {
-  font-size: 13px;
+  margin-bottom: 12px;
   color: var(--text-secondary);
-  margin-bottom: 20px;
+  font-size: 11px;
 }
 
 .prediction-form {
   display: grid;
-  gap: 18px;
+  gap: 13px;
 }
 
 .prediction-over {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 16px;
-  background: var(--bg-input);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  gap: 9px;
+  padding: 8px 10px;
+  background: var(--bg-elevated);
+  border-left: 3px solid var(--accent);
 }
 
 .prediction-over div > span {
   color: var(--text-secondary);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.4px;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.2px;
 }
 
 .prediction-over h3 {
-  font-size: 25px;
-  margin-top: 4px;
+  margin-top: 2px;
+  font-size: 20px;
 }
 
 .prediction-fieldset {
-  border: 0;
+  min-width: 0;
   padding: 0;
   margin: 0;
-  min-width: 0;
+  border: 0;
 }
 
 .prediction-fieldset legend {
-  font-size: 13px;
-  font-weight: 600;
-  margin-bottom: 12px;
+  margin-bottom: 9px;
+  font-size: 12px;
+  font-weight: 650;
 }
 
 .bucket-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 7px;
 }
 
 .bucket-option {
@@ -64,14 +63,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 18px 8px;
+  gap: 2px;
+  padding: 12px 6px;
+  background: var(--bg-surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-input);
+  border-radius: 7px;
   cursor: pointer;
   text-align: center;
-  transition: background 150ms, border-color 150ms;
+  transition: background 140ms ease, border-color 140ms ease;
 }
 
 .bucket-option:hover {
@@ -84,8 +83,8 @@
 }
 
 .bucket-option:focus-within {
-  outline: 2px solid var(--primary);
-  outline-offset: 3px;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .bucket-option input {
@@ -96,8 +95,8 @@
 }
 
 .bucket-option strong {
-  font-size: 27px;
-  font-weight: 750;
+  font-size: 22px;
+  font-weight: 780;
 }
 
 .bucket-option.selected strong {
@@ -106,11 +105,11 @@
 
 .bucket-option > span {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .bucket-option small {
-  font-size: 10px;
+  font-size: 9px;
 }
 
 .prediction-fieldset:disabled .bucket-option {
@@ -120,30 +119,28 @@
 
 .prediction-submit {
   display: flex;
+  width: 100%;
+  min-height: 40px;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 45px;
+  gap: 7px;
+  font-size: 12px;
 }
 
 .prediction-submit .spinner {
   color: currentColor;
 }
 
-/* Locked and guest states */
-
 .prediction-state {
   display: flex;
+  min-height: 105px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-height: 125px;
-  padding: 16px;
+  gap: 8px;
+  padding: 13px;
+  background: var(--bg-elevated);
   text-align: center;
-  background: var(--bg-input);
-  border-radius: var(--radius-md);
 }
 
 .prediction-state svg {
@@ -151,25 +148,23 @@
 }
 
 .prediction-state h3 {
-  font-size: 15px;
+  font-size: 13px;
 }
 
 .prediction-state p {
-  font-size: 13px;
   color: var(--text-secondary);
+  font-size: 11px;
 }
-
-/* Feedback */
 
 .prediction-success,
 .prediction-error {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px;
-  margin-top: 14px;
-  border-radius: var(--radius-sm);
-  font-size: 13px;
+  gap: 7px;
+  padding: 9px;
+  margin-top: 10px;
+  border-radius: 6px;
+  font-size: 11px;
 }
 
 .prediction-success {
@@ -178,8 +173,8 @@
 }
 
 .prediction-error {
-  color: #fca5a5;
-  background: rgba(239, 68, 68, 0.08);
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 6%, var(--bg-surface));
 }
 
 .prediction-success svg,
@@ -187,20 +182,18 @@
   flex-shrink: 0;
 }
 
-/* Scoring rules */
-
 .prediction-rules {
-  margin-top: 20px;
-  padding-top: 16px;
+  padding-top: 12px;
+  margin-top: 14px;
   border-top: 1px solid var(--border);
 }
 
 .prediction-rules h3 {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
+  gap: 6px;
   color: var(--text-secondary);
+  font-size: 11px;
 }
 
 .prediction-rules h3 svg {
@@ -210,23 +203,23 @@
 .points-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  margin-block: 14px;
+  margin-block: 10px;
 }
 
 .points-grid > div {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
 }
 
 .points-grid strong {
-  font-size: 23px;
+  font-size: 18px;
 }
 
 .points-grid span {
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 9px;
 }
 
 .points-correct {
@@ -239,24 +232,24 @@
 
 .prediction-rules p {
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 10px;
   text-align: center;
 }
 
 @media (max-width: 480px) {
   .bucket-grid {
-    gap: 6px;
+    gap: 5px;
   }
 
   .bucket-option {
-    padding: 14px 5px;
+    padding: 10px 4px;
   }
 
   .bucket-option strong {
-    font-size: 23px;
+    font-size: 20px;
   }
 
   .bucket-option small {
-    font-size: 9px;
+    font-size: 8px;
   }
 }

@@ -60,14 +60,14 @@ function App() {
               </h1>
 
               <p className="brand-description">
-                Your real-time cricket match centre
+                THE CRICKET MATCH CENTRE
               </p>
             </div>
           </div>
 
           <div className="status-badge">
             <Radio size={15} aria-hidden="true" />
-            MATCH CENTRE
+            LIVE MATCH CENTRE
           </div>
         </div>
       </header>

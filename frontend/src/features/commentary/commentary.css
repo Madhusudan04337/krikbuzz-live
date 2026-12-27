@@ -7,13 +7,13 @@
   align-items: flex-start;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
-  padding-bottom: 18px;
+  gap: 10px;
+  padding-bottom: 10px;
   border-bottom: 1px solid var(--border);
 }
 
 .commentary-header .panel-title {
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 
 .commentary-header .panel-title svg {
@@ -22,24 +22,42 @@
 
 .commentary-subtitle {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 11px;
 }
 
-/* Scrollable timeline */
-
 .commentary-timeline {
-  max-height: 520px;
+  max-height: 390px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding-right: 8px;
+  padding-right: 5px;
 }
 
 .commentary-item {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
-  padding: 18px 4px;
+  gap: 11px;
+  padding: 11px 2px;
   border-bottom: 1px solid var(--border);
+}
+
+.commentary-item.commentary-wicket {
+  border-left: 3px solid var(--danger);
+  padding-left: 8px;
+}
+
+.commentary-item.commentary-four {
+  border-left: 3px solid var(--success);
+  padding-left: 8px;
+}
+
+.commentary-item.commentary-six {
+  border-left: 3px solid var(--accent);
+  padding-left: 8px;
+}
+
+.commentary-item.commentary-dot {
+  border-left: 3px solid var(--border);
+  padding-left: 8px;
 }
 
 .commentary-item:last-child {
@@ -47,9 +65,9 @@
 }
 
 .commentary-item .ball-badge {
-  margin-top: 3px;
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
+  margin-top: 2px;
 }
 
 .commentary-content {
@@ -61,66 +79,62 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 5px;
+  gap: 7px;
+  margin-bottom: 4px;
 }
 
 .delivery-over {
-  font-size: 14px;
-  font-weight: 750;
+  font-size: 12px;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
 .delivery-result {
   color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 10px;
+  font-weight: 700;
 }
 
 .commentary-wicket .delivery-result {
-  color: #fca5a5;
+  color: var(--danger);
 }
 
 .delivery-commentary {
-  font-size: 14px;
-  line-height: 1.7;
   overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.6;
 }
 
 .delivery-meta {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px 12px;
-  margin-top: 8px;
-  font-size: 11px;
+  gap: 5px 10px;
+  margin-top: 6px;
   color: var(--text-secondary);
+  font-size: 10px;
 }
-
-/* AI commentary indicator */
 
 .ai-indicator {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   margin-left: auto;
-  padding: 3px 8px;
-  background: var(--primary-soft);
+  padding: 3px 6px;
   color: var(--primary);
-  border-radius: 6px;
-  font-size: 10px;
-  font-weight: 700;
+  background: var(--primary-soft);
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 750;
 }
-
-/* Empty state */
 
 .commentary-empty {
   display: flex;
+  min-height: 170px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-height: 220px;
+  gap: 8px;
   text-align: center;
 }
 
@@ -129,46 +143,31 @@
 }
 
 .commentary-empty h3 {
-  font-size: 16px;
+  font-size: 14px;
 }
 
 .commentary-empty p {
-  font-size: 13px;
   color: var(--text-secondary);
-}
-
-/* Responsive */
-
-@media (max-width: 768px) {
-  .commentary-timeline {
-    max-height: 440px;
-  }
-
-  .commentary-item {
-    gap: 10px;
-    padding-block: 14px;
-  }
-
-  .delivery-commentary {
-    font-size: 13px;
-  }
-
-  .commentary-item .ball-badge {
-    width: 32px;
-    height: 32px;
-  }
+  font-size: 11px;
 }
 
 @media (max-width: 480px) {
-  .commentary-header .panel-title {
-    font-size: 15px;
-  }
-
   .commentary-timeline {
-    padding-right: 4px;
+    max-height: 400px;
+    padding-right: 2px;
   }
 
-  .delivery-meta {
-    font-size: 10px;
+  .commentary-item {
+    gap: 8px;
+    padding-block: 11px;
+  }
+
+  .delivery-commentary {
+    font-size: 12px;
+  }
+
+  .commentary-item .ball-badge {
+    width: 28px;
+    height: 28px;
   }
 }

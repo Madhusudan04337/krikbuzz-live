@@ -121,12 +121,12 @@ export default function PredictionPanel({ match, balls }) {
         >
           <div className="prediction-over">
             <div>
-              <span>UPCOMING OVER</span>
+              <span>Upcoming over</span>
               <h3>Over {nextOver + 1}</h3>
             </div>
 
             <span className="status-badge">
-              {alreadySubmitted ? 'SUBMITTED' : 'OPEN'}
+              {alreadySubmitted ? 'Submitted' : 'Open'}
             </span>
           </div>
 

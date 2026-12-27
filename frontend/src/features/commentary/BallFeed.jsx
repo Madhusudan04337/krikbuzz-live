@@ -25,7 +25,7 @@ export default function BallFeed({ balls = [] }) {
 
         <span className="status-badge">
           <Radio size={13} aria-hidden="true" />
-          FEED
+          Live feed
         </span>
       </div>
 
@@ -48,13 +48,18 @@ export default function BallFeed({ balls = [] }) {
             const isAI = ball.commentary_source === "ai";
 
             const totalRuns = ball.batter_runs + ball.extra_runs;
+            const isBoundary = totalRuns === 4;
+            const isSix = totalRuns === 6;
+            const isDot = totalRuns === 0 && !ball.is_wicket;
 
             return (
               <article
                 key={ball.seq}
                 className={`commentary-item ${
                   ball.is_wicket ? "commentary-wicket" : ""
-                }`}
+                } ${isBoundary ? "commentary-four" : ""} ${
+                  isSix ? "commentary-six" : ""
+                } ${isDot ? "commentary-dot" : ""}`}
               >
                 <BallBadge ball={ball} />
 

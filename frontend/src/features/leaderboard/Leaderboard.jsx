@@ -92,7 +92,7 @@ export default function Leaderboard({ leaderboard = [] }) {
                     <strong>{player.name}</strong>
 
                     {isCurrentUser && (
-                      <span className="you-label">YOU</span>
+                      <span className="you-label">You</span>
                     )}
                   </div>
 
