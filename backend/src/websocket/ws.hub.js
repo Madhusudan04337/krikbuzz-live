@@ -131,7 +131,16 @@ function finishReplay(matchId, socket, historicalBalls) {
 }
 
 function getSubscriberCount(matchId) {
-    return subscriptions.get(matchId)?.size || 0;
+    const clients = subscriptions.get(matchId);
+    if (!clients) return 0;
+
+    let count = 0;
+    for (const socket of clients.keys()) {
+        if (socket.readyState === WebSocket.OPEN) {
+            count++;
+        }
+    }
+    return count;
 }
 
 module.exports = {

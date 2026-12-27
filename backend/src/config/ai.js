@@ -15,12 +15,17 @@ const {
     activateCooldown
 } = require("../utils/aiRateLimiter");
 
+const {
+    reserveDailyAIRequest
+} = require("../utils/aiDailyBudget");
+
 async function generateContent(
     prompt,
     {
         systemInstruction,
         json = false,
-        feature = "interactive"
+        feature = "interactive",
+        shouldContinue = () => true
     } = {}
 ) {
     const apiKey = process.env.GEMINI_API_KEY;
@@ -65,11 +70,25 @@ async function generateContent(
         attempt <= MAX_ATTEMPTS;
         attempt++
     ) {
+        if (!shouldContinue()) {
+            throw new Error("AI request no longer needed");
+        }
+
         if (!acquireAIRequest(feature)) {
             throw new Error(
                 "AI request budget exhausted. Please try again later."
             );
         }
+        // Persist a reservation for every attempt, including retries.
+        // Never send a provider request if quota accounting fails.
+        if (!(await reserveDailyAIRequest(feature))) {
+            throw new Error("Daily AI request budget exhausted");
+        }
+
+        if (!shouldContinue()) {
+            throw new Error("AI request no longer needed");
+        }
+
         const response = await fetch(
             `${API_BASE_URL}/models/${model}:generateContent`,
             {

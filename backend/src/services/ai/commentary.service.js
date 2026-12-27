@@ -122,7 +122,10 @@ Return only a JSON object in this format:
 }
 `;
 
-async function generateBatchCommentary(events) {
+async function generateBatchCommentary(
+    events,
+    { shouldContinue } = {}
+) {
     if (
         !Array.isArray(events) ||
         events.length === 0
@@ -141,7 +144,8 @@ async function generateBatchCommentary(events) {
             systemInstruction:
                 BATCH_SYSTEM_INSTRUCTION,
             json: true,
-            feature: "commentary"
+            feature: "commentary",
+            shouldContinue
         }
     );
 

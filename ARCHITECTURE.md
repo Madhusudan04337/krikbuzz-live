@@ -644,3 +644,31 @@ over and reports runs, wickets and legal-delivery counts. Over selection,
 delivery selection, wicket shortcuts and the slider share one position
 in the captured replay array. Sequences distinguish repeated ball numbers
 caused by wides and no-balls.
+
+## Demand-aware AI commentary and daily quota protection
+
+The simulator always persists each delivery and factual fallback commentary
+before scheduling AI work. With AI_COMMENTARY_REQUIRE_VIEWERS=true (default),
+the commentary processor collects and dispatches batches only when that match
+has an open WebSocket subscriber. It rechecks demand at queue execution and
+before each provider attempt. Replays do not trigger new AI requests. One
+validated commentary update is shared by all subscribers.
+
+All Gemini requests, including Ask, moderation and retries, reserve a daily
+request in PostgreSQL before being sent. Migration 003_ai_daily_usage.sql is
+required on each database. An atomic UPSERT enforces the app's limits across
+restarts using the America/Los_Angeles calendar date. Defaults are
+AI_MAX_REQUESTS_PER_DAY=400 and AI_COMMENTARY_MAX_REQUESTS_PER_DAY=250.
+The existing per-minute caps and quota cooldown remain in effect.
+Reservation failure prevents the provider call; a reservation is retained
+even if the call is cancelled or the result fails. This is deliberately
+conservative. Separate databases or external consumers of a shared Gemini
+project are not included in this application's ledger.
+
+The free-tier quota cannot sustain freshly generated AI commentary for every
+delivery around the clock. Standard commentary remains available for idle,
+rate-limited and failed deliveries, and may appear on historical replay.
+A separate daily commentary cap reserves room for interactive requests.
+A normal WebSocket disconnect stops future queued requests; an already
+dispatched request may finish and a half-open socket can take until the
+heartbeat timeout to be removed.

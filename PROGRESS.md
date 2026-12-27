@@ -721,3 +721,22 @@ Confirm the frontend builds and verify the live feed continues during replay.
 - Four new frontend navigation unit tests passed in the patch preparation
   workspace, including repeated ball numbers and extra deliveries.
 - Updated frontend lint/build and responsive browser checks still pending.
+
+## December 27, 2026 — Demand-aware AI quota protection
+
+- Restore point: 52961af (Innings Explorer and separate frontend deployment).
+- Proposed change: gate background commentary by open match subscribers,
+  including delayed/queued batches and each provider retry.
+- Added migration 003_ai_daily_usage.sql and atomic daily reservation
+  for all Gemini calls. Defaults: 400 app requests/day, maximum
+  250 commentary requests/day. Existing RPM limits remain.
+- Maintained deterministic fallback commentary and all live delivery
+  generation, persistence, scoring, and WebSocket contracts.
+- Modified AI config, daily budget utility, commentary processor/service,
+  WebSocket hub, migration, three backend test files and documentation.
+- Workspace verification: 15 new tests using mocked providers and
+  persistence passed. Actual PostgreSQL and public runtime checks pending.
+- Next: apply migration to local and Neon databases before deployment,
+  rerun full test suite, verify idle/active behaviour and quota accounting.
+- Limitation: free-tier AI coverage is partial; the app's quota ledger does
+  not account for other consumers of the same provider project.

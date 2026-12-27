@@ -74,3 +74,14 @@ This feature uses stored delivery data; it does not invoke Gemini.
 
 ChatGPT also assisted with the Innings Explorer UI redesign, over grouping,
 sequence-based navigation and four frontend navigation unit tests.
+
+## Day 5 — Sustainable AI deployment
+
+ChatGPT assisted with the audience-aware background commentary gate,
+the PostgreSQL daily quota reservation, and mocked/no-network tests for
+queue behaviour, reservation failure, retry accounting and cancellation.
+The provider calls remain grounded in delivery facts. Factual standard
+commentary is used when nobody is connected or a quota is exhausted.
+Fresh AI commentary for every ball is not guaranteed under the free-tier
+daily quota. PostgreSQL migration and deployed provider verification are
+still required.

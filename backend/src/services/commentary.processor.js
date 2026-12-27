@@ -11,7 +11,8 @@ const {
 } = require("../repositories/commentary.repository");
 
 const {
-    broadcastToMatch
+    broadcastToMatch,
+    getSubscriberCount
 } = require("../websocket/ws.hub");
 
 const BATCH_SIZE = Number(
@@ -21,6 +22,9 @@ const BATCH_SIZE = Number(
 const AI_COMMENTARY_ENABLED =
     process.env.AI_COMMENTARY_ENABLED !== "false";
 
+
+const REQUIRE_VIEWERS =
+    process.env.AI_COMMENTARY_REQUIRE_VIEWERS !== "false";
 
 const BATCH_WAIT_MS = Number(
     process.env.AI_COMMENTARY_BATCH_WAIT_MS || 9000
@@ -46,12 +50,29 @@ const commentaryQueue = new TaskQueue({
 const batches = new Map();
 let shuttingDown = false;
 
+function shouldGenerateCommentary(matchId) {
+    return AI_COMMENTARY_ENABLED && !shuttingDown &&
+        (!REQUIRE_VIEWERS || getSubscriberCount(matchId) > 0);
+}
+
+function discardBatch(matchId) {
+    const batch = batches.get(matchId);
+    if (batch) {
+        clearTimeout(batch.timer);
+        batches.delete(matchId);
+    }
+}
+
 async function processBatch(matchId, events) {
+    if (!shouldGenerateCommentary(matchId)) return;
+
     let commentaries;
 
     try {
         commentaries =
-            await generateBatchCommentary(events);
+            await generateBatchCommentary(events, {
+                shouldContinue: () => shouldGenerateCommentary(matchId)
+            });
     } catch (error) {
         console.error(
             `[Commentary Batch Failed] ${matchId}:`,
@@ -109,6 +130,10 @@ function flushBatch(matchId) {
 
     batches.delete(matchId);
 
+    if (!shouldGenerateCommentary(matchId)) {
+        return false;
+    }
+
     const events = batch.events;
 
     const accepted = commentaryQueue.enqueue(
@@ -135,7 +160,8 @@ function flushBatch(matchId) {
 
 function enqueueCommentary(matchId, event) {
 
-    if (!AI_COMMENTARY_ENABLED || shuttingDown) {
+    if (!shouldGenerateCommentary(matchId)) {
+        discardBatch(matchId);
         return false;
     }
 
