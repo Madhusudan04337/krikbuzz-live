@@ -672,3 +672,43 @@ A separate daily commentary cap reserves room for interactive requests.
 A normal WebSocket disconnect stops future queued requests; an already
 dispatched request may finish and a half-open socket can take until the
 heartbeat timeout to be removed.
+
+
+## Production Deployment — Netlify, Render and Neon
+
+```mermaid
+flowchart LR
+    Fan[Browser / React] -->|HTTPS static assets| Netlify[Netlify]
+    Fan -->|HTTPS REST + WSS| Render[Render: single Node.js Docker process]
+    Render -->|SQL / direct connection| Neon[(Neon PostgreSQL)]
+    Render -->|Bounded requests| Gemini[Gemini API]
+    Render -->|Built React alternative| Fan
+```
+
+Render serves HTTP and WebSockets on one listener. Netlify serves a separate
+frontend build using the configured public backend URL. REST CORS allows
+the exact configured frontend origin. Database and Gemini secrets stay on
+the backend. The Docker image retains a same-origin frontend alternative.
+
+Use one application instance, protected by a PostgreSQL session advisory
+lock. Use a direct database connection for the lock; transaction-mode
+pooling is unsuitable for persistent session ownership.
+
+### Data model addition: AI request budget
+
+ai_daily_usage stores one row per Pacific-calendar date, with total and
+commentary request counts. Migration 003 adds the ledger. An atomic
+conditional upsert reserves attempts before calling Gemini, including
+retries. If reservation fails or a cap is reached, the call is not made.
+In-process RPM limits and viewer demand complement the durable counter.
+
+### Deployment trade-offs
+
+- Static hosting loads the frontend independently but does not eliminate
+  backend cold starts; it also requires correct CORS configuration.
+- Free-tier availability and AI quota are limited. Local load results
+  do not establish remote latency or uptime.
+- PostgreSQL persists scores, predictions and chat. Redis-based distributed
+  fan-out remains future work.
+- Demand-aware batching and standard fallback commentary preserve live
+  scoring at the expense of guaranteed fresh AI coverage for every ball.

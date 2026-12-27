@@ -85,3 +85,12 @@ commentary is used when nobody is connected or a quota is exhausted.
 Fresh AI commentary for every ball is not guaranteed under the free-tier
 daily quota. PostgreSQL migration and deployed provider verification are
 still required.
+
+
+## December 27 — Deployment and submission preparation
+
+ChatGPT assisted with separate frontend/backend deployment configuration,
+Netlify production build troubleshooting and submission documentation.
+The developer reported 112 passing backend tests after quota protection.
+Neon migration 003 was applied; public AI usage and end-to-end behaviour
+remain to be verified. Local test results are not public performance results.

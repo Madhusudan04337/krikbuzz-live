@@ -740,3 +740,22 @@ Confirm the frontend builds and verify the live feed continues during replay.
   rerun full test suite, verify idle/active behaviour and quota accounting.
 - Limitation: free-tier AI coverage is partial; the app's quota ledger does
   not account for other consumers of the same provider project.
+
+
+## December 27, 2026 — Submission documentation and deployment checks
+
+- GitHub main restore point: 706f35c (Netlify production build configuration).
+- Repository visibility verified public; exact creation timestamp and full
+  history secret scan remain to be confirmed.
+- User-reported backend regression after quota protection: 112/112 passed.
+- User-reported frontend navigation tests: 4/4 passed; lint and build passed.
+- Neon migration 003 applied; initial quota ledger returned zero rows.
+  Local migration execution and live usage accounting remain unverified.
+- Netlify served the frontend; the public browser reported a CORS failure
+  against Render. Verify exact FRONTEND_ORIGIN and redeploy before claiming
+  frontend-to-backend connectivity.
+- Added README setup, test-account setup, endpoint contract, feature status
+  and AI usage reference; updated env example and production architecture.
+- Pending: public incognito functionality, public demo fan login if supplied,
+  remote WebSocket/replay tests, all-history secret scan and final submission.
+- No official listed bonus feature is claimed.
