@@ -8,6 +8,7 @@ import {
 
 import { useAuth } from '../../hooks/useAuth';
 import AuthForm from './AuthForm';
+import { isQuickDemoAccount } from '../../utils/demoCredentials';
 
 export default function UserSession() {
   const { user, isAuthenticated, logout } = useAuth();
@@ -25,6 +26,7 @@ export default function UserSession() {
     .toUpperCase();
 
   const isAdmin = user.role === 'admin';
+  const isDemo = !isAdmin && isQuickDemoAccount(user.email);
 
   return (
     <section
@@ -38,7 +40,7 @@ export default function UserSession() {
 
         <div className="user-details">
           <h2>{user.name}</h2>
-          <p>{user.email}</p>
+          <p>{isDemo ? 'Temporary demo session · sign out to end access' : user.email}</p>
 
           <span className={`user-role ${isAdmin ? 'admin-role' : ''}`}>
             {isAdmin ? (
@@ -47,7 +49,7 @@ export default function UserSession() {
               <UserRound size={13} aria-hidden="true" />
             )}
 
-            {isAdmin ? 'Administrator' : 'Fan account'}
+            {isAdmin ? 'Administrator' : isDemo ? 'Demo fan' : 'Fan account'}
           </span>
         </div>
       </div>

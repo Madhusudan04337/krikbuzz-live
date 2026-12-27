@@ -220,7 +220,7 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 180px;
+  min-height: 125px;
   padding: 16px;
   text-align: center;
   background: var(--bg-input);

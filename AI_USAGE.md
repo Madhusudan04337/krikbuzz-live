@@ -94,3 +94,11 @@ Netlify production build troubleshooting and submission documentation.
 The developer reported 112 passing backend tests after quota protection.
 Neon migration 003 was applied; public AI usage and end-to-end behaviour
 remain to be verified. Local test results are not public performance results.
+
+
+## December 27 — Dashboard polish and evaluation access
+
+ChatGPT assisted with compact account controls, shared surface design tokens,
+a more compact scoreboard and demo credential generation using browser
+cryptography. Four new credential utility tests passed in the patch
+workspace. Full frontend build and browser integration are pending.

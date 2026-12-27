@@ -759,3 +759,25 @@ Confirm the frontend builds and verify the live feed continues during replay.
 - Pending: public incognito functionality, public demo fan login if supplied,
   remote WebSocket/replay tests, all-history secret scan and final submission.
 - No official listed bonus feature is claimed.
+
+
+## December 27, 2026 — Public validation and focused dashboard polish
+
+- Restore point: e9135bb (submission documentation).
+- User verified public repository creation on 21 December 2026 at
+  11:49 IST; Gitleaks reported no leaks over 24 commits before the docs commit.
+- Public frontend loaded, live feed and historical over/delivery selection
+  displayed, fan sign-in, prediction settlement, chat moderation and
+  Ask the Match returned responses. A subsequent screenshot showed
+  accepted chat, AI-tagged commentary and 13 leaderboard points.
+- Public reconnect passed; 50/50 clients received 250/250 deliveries with
+  no observed gaps, duplicates or incorrect ordering. Latency failed:
+  average 2576.12 ms, maximum 6624 ms. Investigation remains pending.
+- Proposed frontend-only polish: compact expandable account bar, one-click
+  independent demo fan signup, consistent navy surfaces and semantic
+  emerald/amber accents, reduced empty space. Existing APIs unchanged.
+- Four new demo credential utility tests passed. Full frontend lint,
+  build, responsive/browser testing and live demo signup remain pending.
+- Demo identities use normal signup rate limiting; records persist and
+  the session cannot be recovered after logout. No shared password.
+- Next: apply and verify the focused polish, then investigate public latency.

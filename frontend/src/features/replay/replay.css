@@ -1,10 +1,10 @@
 .panel.replay-panel {
-  --replay-gold: #e6bc74;
-  --replay-gold-soft: rgba(230, 188, 116, .12);
+  --replay-gold: var(--replay-accent);
+  --replay-gold-soft: var(--replay-soft);
   padding: 0;
   overflow: hidden;
   min-width: 0;
-  background: linear-gradient(115deg, var(--bg-surface), var(--bg-input));
+  background: var(--bg-surface);
 }
 
 .replay-header,
@@ -36,7 +36,7 @@
   flex-shrink: 0;
   width: 44px;
   height: 44px;
-  border: 1px solid rgba(230, 188, 116, .3);
+  border: 1px solid var(--replay-border);
   border-radius: 14px;
   background: var(--replay-gold-soft);
   color: var(--replay-gold);
@@ -141,9 +141,9 @@
   min-width: 0;
   padding: 18px;
   gap: 15px;
-  border: 1px solid rgba(230, 188, 116, .25);
+  border: 1px solid var(--replay-border);
   border-radius: 12px;
-  background: radial-gradient(ellipse at 5% 0%, var(--replay-gold-soft), transparent 60%), var(--bg-surface);
+  background: var(--bg-surface);
 }
 
 .replay-score-top {
@@ -331,7 +331,7 @@
 .replay-wicket-button {
   font-size: 11px;
   color: var(--replay-gold);
-  border-color: rgba(230, 188, 116, .3);
+  border-color: var(--replay-border);
   background: var(--replay-gold-soft);
   padding: 5px 9px;
 }

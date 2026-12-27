@@ -59,6 +59,7 @@ Open http://localhost:5173. Vite proxies HTTP and WebSocket traffic to port 5000
 ## Test logins
 
 - Guest: no sign-in required for score, live commentary or historical replay.
+- **Try Demo**: click the button in the account bar to create a disposable fan account using the existing rate-limited signup API. Each evaluator gets an independent identity and can test predictions, chat and Ask the Match without providing a personal email or password. No shared secrets or administrator access are provided. Demo sessions use the normal JWT expiry; after signing out, create another demo or register a regular account. Demo contributions remain in the database.
 - Fan: create a disposable test account using signup, then log in to test predictions, chat and Ask the Match.
 - Example account to create: `fan.test@example.com` with a disposable password of your choice. This is not a pre-provisioned credential; the database seed creates no users.
 - Admin (local testing only): create a second account such as `admin.test@example.com`, then promote it in your development database:

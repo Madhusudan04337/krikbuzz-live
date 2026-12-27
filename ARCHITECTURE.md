@@ -712,3 +712,15 @@ In-process RPM limits and viewer demand complement the durable counter.
   fan-out remains future work.
 - Demand-aware batching and standard fallback commentary preserve live
   scoring at the expense of guaranteed fresh AI coverage for every ball.
+
+
+### Quick demo access
+
+The frontend can generate an independent disposable fan identity using
+browser cryptographic randomness and submit it to the existing signup
+endpoint. The server applies the normal signup rate limits, password
+hashing, JWT issuance and fan-only default role. No configured public
+password, new authentication endpoint or database migration is needed.
+The session remains subject to normal JWT expiry; persistent demo records
+are retained like standard fan records. A repeat visit after sign-out can
+create another demo account. Production cleanup/retention is future work.

@@ -59,7 +59,7 @@
 }
 
 .chat-messages {
-  height: 360px;
+  height: 250px;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 16px;
@@ -310,7 +310,7 @@
 
 @media (max-width: 768px) {
   .chat-messages {
-    height: 320px;
+    height: 240px;
     padding: 12px;
   }
 
@@ -330,7 +330,7 @@
 
 @media (max-width: 480px) {
   .chat-messages {
-    height: 300px;
+    height: 220px;
     padding: 10px;
   }
 
