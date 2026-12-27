@@ -624,3 +624,23 @@ running independent simulators against the same database.
   application instance.
 - Horizontal scaling would require simulator leader
   election and distributed WebSocket event broadcasting.
+
+## Innings Explorer (Replay Intelligence)
+
+A separate read-only endpoint, GET /api/matches/:id/replay?innings=N&until=S,
+queries a selected innings up to a captured sequence number. The database
+returns a consistent snapshot bounded by the committed match sequence,
+with at most 500 deliveries (explicit truncation if exceeded). A single
+linear pass reconstructs scorecards using existing cricket scoring helpers;
+illegal deliveries add runs but do not advance legal-ball counts.
+
+The React replay panel holds its own snapshot and slider state. It never
+changes the live WebSocket cursor, prediction window, or live scoreboard.
+No new AI calls, dependencies, or database migrations are required.
+Live Sync Proof and offline scorecard support are separate future steps.
+
+The Innings Explorer over map groups stored deliveries by their original
+over and reports runs, wickets and legal-delivery counts. Over selection,
+delivery selection, wicket shortcuts and the slider share one position
+in the captured replay array. Sequences distinguish repeated ball numbers
+caused by wides and no-balls.

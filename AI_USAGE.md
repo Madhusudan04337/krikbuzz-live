@@ -65,3 +65,12 @@ WebSocket clients and automated tests.
 - Deterministic fallback commentary is retained when
   AI generation fails.
 - Production verification remains pending.
+
+## Day 5 — Replay Intelligence
+
+ChatGPT assisted with the read-only replay API, deterministic score
+reconstruction, six replay unit tests, and the React replay panel.
+This feature uses stored delivery data; it does not invoke Gemini.
+
+ChatGPT also assisted with the Innings Explorer UI redesign, over grouping,
+sequence-based navigation and four frontend navigation unit tests.

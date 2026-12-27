@@ -36,11 +36,14 @@ const {
     askRateLimit
 } = require("../middleware/askRateLimit.middleware");
 
+const { getReplay } = require("../controllers/replay.controller");
+
 const router = express.Router();
 
 router.get("/", listMatches);
 
 router.get("/:id/balls", listBalls);
+router.get("/:id/replay", getReplay);
 
 router.get("/:id/chat", listChatMessages);
 

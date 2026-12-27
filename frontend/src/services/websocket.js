@@ -1,16 +1,17 @@
 export function createMatchSocket(matchId, since = 0) {
-  const protocol =
-    window.location.protocol === 'https:'
-      ? 'wss:'
-      : 'ws:';
+  const backendURL =
+    import.meta.env.VITE_BACKEND_URL ||
+    window.location.origin;
 
-  const params = new URLSearchParams({
+  const url = new URL('/ws', backendURL);
+
+  url.protocol =
+    url.protocol === 'https:' ? 'wss:' : 'ws:';
+
+  url.search = new URLSearchParams({
     matchId,
     since: String(since),
-  });
+  }).toString();
 
-  const url =
-    `${protocol}//${window.location.host}/ws?${params}`;
-
-  return new WebSocket(url);
+  return new WebSocket(url.toString());
 }

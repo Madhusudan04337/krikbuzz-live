@@ -1,4 +1,8 @@
-const API_BASE_URL = '/api';
+const BACKEND_URL = (
+    import.meta.env.VITE_BACKEND_URL || ''
+).replace(/\/+$/, '');
+
+const API_BASE_URL = `${BACKEND_URL}/api`;
 
 export class ApiError extends Error {
     constructor(message, status, data) {

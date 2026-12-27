@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 
 import Scoreboard from '../features/scoreboard/Scoreboard';
+import ReplayPanel from '../features/replay/ReplayPanel';
 import BallFeed from '../features/commentary/BallFeed';
 import PredictionPanel from '../features/predictions/PredictionPanel';
 import Leaderboard from '../features/leaderboard/Leaderboard';
@@ -103,6 +104,8 @@ export default function MatchCentre({ match }) {
         match={liveMatch}
         balls={balls}
       />
+
+      <ReplayPanel match={liveMatch} connectionStatus={connectionStatus} />
 
       {/* Innings transition */}
 

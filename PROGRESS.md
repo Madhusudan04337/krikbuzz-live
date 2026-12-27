@@ -683,3 +683,41 @@ feat: containerize application and validate production runtime
 
 Single-instance protection and production restart
 recovery validated.
+
+## December 26, 2026 — Innings Explorer (Replay Intelligence)
+
+### Implemented in the proposed patch
+- Read-only replay API with innings and snapshot sequence validation.
+- Bounded, deterministic delivery-by-delivery score reconstruction.
+- Accessible history slider, wicket navigation, and Go Live control.
+- Separate replay state; live match, WebSocket cursor and predictions are unchanged.
+- Architecture and AI usage documentation.
+
+### Verification
+- Replay utility tests: 6/6 passed in the patch preparation workspace.
+- Existing scoring tests: 8/8 passed in the same workspace.
+- Backend syntax checks and patch whitespace checks passed.
+- User's local backend regression: 97/97 passed.
+- User's local frontend lint and production build: passed.
+- PostgreSQL integration: 27 delivery scorecards matched the existing
+  ball history at snapshot sequence 13419; sequence boundary respected.
+- Browser and redesigned navigation verification remain pending.
+
+### Known limitations
+- Replay is limited to 500 deliveries per innings with explicit truncation.
+- Live Sync Proof and offline PWA are not implemented by this patch.
+- Public hosting, public load tests and sustainable AI quota remain pending.
+
+### Next action
+Apply the incremental Innings Explorer navigation and layout patch.
+Confirm the frontend builds and verify the live feed continues during replay.
+
+### Navigation redesign
+- Added recorded-over map with run and wicket counts.
+- Added over and unique sequence-based delivery selectors.
+- Preserved slider, wicket shortcuts, previous/next and Go Live controls.
+- Redesigned the historical score and navigation workspace with a distinct
+  amber replay accent, separate from the live green connection state.
+- Four new frontend navigation unit tests passed in the patch preparation
+  workspace, including repeated ball numbers and extra deliveries.
+- Updated frontend lint/build and responsive browser checks still pending.

@@ -3,6 +3,7 @@ require("dotenv").config();
 
 const express = require("express");
 const helmet = require("helmet");
+const cors = require("cors");
 const http = require("http");
 const path = require("path");
 const fs = require("fs");
@@ -61,6 +62,21 @@ app.use(
 
 
 // Middleware
+app.use(cors({
+    origin: (origin, callback) => {
+        callback(
+            null,
+            Boolean(
+                origin &&
+                origin === process.env.FRONTEND_ORIGIN
+            )
+        );
+    },
+    methods: ["GET", "POST", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    maxAge: 600
+}));
+
 app.use(express.json());
 
 // API routes

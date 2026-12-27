@@ -12,6 +12,13 @@ export const matchApi = {
     );
   },
 
+  getReplay(matchId, innings, until, signal) {
+    return apiRequest(
+      `/matches/${encodeURIComponent(matchId)}/replay?innings=${innings}&until=${until}`,
+      { signal }
+    );
+  },
+
   getLeaderboard(matchId) {
     return apiRequest(
       `/matches/${encodeURIComponent(matchId)}/leaderboard`
